@@ -31,7 +31,6 @@ function initSimulacro(preguntas) {
 
   document.documentElement.style.setProperty('--sim-color', COLOR);
 
-  // ── PANTALLA INTRODUCCIÓN ───────────────────────────────────────────
   appEl.outerHTML = `
   <div id="simApp">
     <div class="page-content">
@@ -116,7 +115,6 @@ function initSimulacro(preguntas) {
     </div>
   </div>`;
 
-  // Referencias
   const intro     = document.getElementById('simIntro');
   const examEl    = document.getElementById('simExam');
   const results   = document.getElementById('simResults');
@@ -129,14 +127,12 @@ function initSimulacro(preguntas) {
   const progressL = document.getElementById('simProgressLabel');
   const navStatus = document.getElementById('simNavStatus');
 
-  // Estado
   let current  = 0;
-  let answers  = new Array(TOTAL).fill(null);  // índice respuesta elegida
+  let answers  = new Array(TOTAL).fill(null);
   let secsLeft = SECS;
   let timerInt = null;
   let finished = false;
 
-  // ── TIMER ──────────────────────────────────────────────────────────
   function formatTime(s) {
     const m = Math.floor(s / 60);
     const sec = s % 60;
@@ -152,8 +148,7 @@ function initSimulacro(preguntas) {
     }, 1000);
   }
 
-  // ── RENDERIZAR PREGUNTA ─────────────────────────────────────────────
-  const LETTERS = ['A','B','C','D','E'];  // ← 5 opciones
+  const LETTERS = ['A','B','C','D','E'];
   function renderQuestion(idx) {
     const p = preguntas[idx];
     progressF.style.width = ((idx + 1) / TOTAL * 100) + '%';
@@ -189,14 +184,12 @@ function initSimulacro(preguntas) {
     renderQuestion(qIdx);
   }
 
-  // ── NAVEGACIÓN ──────────────────────────────────────────────────────
   prevBtn.addEventListener('click', () => { if (current > 0) { current--; renderQuestion(current); } });
   nextBtn.addEventListener('click', () => {
     if (current < TOTAL - 1) { current++; renderQuestion(current); }
     else finishExam();
   });
 
-  // ── INICIO ──────────────────────────────────────────────────────────
   startBtn.addEventListener('click', () => {
     intro.style.display = 'none';
     examEl.classList.add('active');
@@ -204,7 +197,6 @@ function initSimulacro(preguntas) {
     startTimer();
   });
 
-  // ── FINALIZAR ───────────────────────────────────────────────────────
   function finishExam() {
     if (finished) return;
     finished = true;
@@ -213,15 +205,69 @@ function initSimulacro(preguntas) {
     showResults();
   }
 
-  // ── PUNTAJE CON PENALIZACIÓN -0.3 ──────────────────────────────────
+  // ── PUNTAJE CON PENALIZACIÓN -0.3 ──
   function calcScore(preguntas, answers) {
     let score = 0;
     preguntas.forEach((p, i) => {
-      if (answers[i] === null) return;          // omitida: 0
-      if (answers[i] === p.r) score += 1.0;    // correcta: +1
-      else score -= 0.3;                        // incorrecta: -0.3
+      if (answers[i] === null) return;        // omitida: 0
+      if (answers[i] === p.r) score += 1.0;  // correcta: +1
+      else score -= 0.3;                      // incorrecta: -0.3
     });
     return Math.max(0, Math.round(score * 10) / 10);
+  }
+
+  // ── GUARDAR EN FIRESTORE /ranking/{uid} ──
+  async function guardarRanking(rawScore, pct) {
+    try {
+      const { initializeApp, getApps } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+      const { getAuth }                = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js");
+      const { getFirestore, doc, getDoc, setDoc, increment } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+
+      const cfg = {
+        apiKey:            "AIzaSyD_qJpWro8FU-rKknATXTYY9TK_tZ3t4Qc",
+        authDomain:        "edunovaone-24593.firebaseapp.com",
+        projectId:         "edunovaone-24593",
+        storageBucket:     "edunovaone-24593.firebasestorage.app",
+        messagingSenderId: "461700169783",
+        appId:             "1:461700169783:web:f0ec55d2db7974dddbbfb2"
+      };
+      const app  = getApps().length ? getApps()[0] : initializeApp(cfg);
+      const auth = getAuth(app);
+      const db   = getFirestore(app);
+      const user = auth.currentUser;
+      if (!user) return; // sin sesión activa, no guardar
+
+      // Leer ciudad del perfil (opcional, sin exponer datos de terceros)
+      let ciudad = 'Perú';
+      try {
+        const snap = await getDoc(doc(db, 'usuarios', user.uid));
+        if (snap.exists() && snap.data().ciudad) ciudad = snap.data().ciudad;
+      } catch(_) {}
+
+      // Nombre abreviado: "Carolina M."
+      const partes = (user.displayName || 'Usuario').trim().split(' ');
+      const displayName = partes.length >= 2
+        ? partes[0] + ' ' + partes[partes.length - 1][0] + '.'
+        : partes[0];
+
+      // Leer registro actual para actualizar mejorPorcentaje
+      const rankRef = doc(db, 'ranking', user.uid);
+      const rankSnap = await getDoc(rankRef);
+      const prev = rankSnap.exists() ? rankSnap.data() : {};
+      const mejorPorcentaje = Math.max(pct, prev.mejorPorcentaje || 0);
+
+      await setDoc(rankRef, {
+        displayName,
+        ciudad,
+        simulacrosCompletados: increment(1),
+        mejorPorcentaje,
+        ultimoPuntajeNeto: rawScore,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+    } catch(e) {
+      // Error silencioso: no interrumpe la experiencia del usuario
+      console.warn('guardarRanking:', e);
+    }
   }
 
   function showResults() {
@@ -241,12 +287,14 @@ function initSimulacro(preguntas) {
 
     const rawScore = calcScore(preguntas, answers);
     const maxScore = TOTAL;
-    const pct = Math.round(rawScore / maxScore * 100);
+    const pct      = Math.min(100, Math.max(0, Math.round(rawScore / maxScore * 100)));
 
     document.getElementById('simScoreCircle').style.setProperty('--pct', pct + '%');
     document.getElementById('simScorePct').textContent = rawScore.toFixed(1) + ' pts';
 
-    // Registrar resultado
+    // Registrar en Firestore (asíncrono, sin bloquear)
+    guardarRanking(rawScore, pct);
+
     if (typeof window._enuEvalRegistrar === 'function') {
       const areaKey = (TITULO || '').toLowerCase().includes('matem') ? 'matematica'
         : (TITULO || '').toLowerCase().includes('cien')  ? 'ciencia'
@@ -258,7 +306,6 @@ function initSimulacro(preguntas) {
       window._enuEvalRegistrar({ area: areaKey, grado: parseInt(localStorage.getItem('edunova_grado') || 5), tipo: 'simulacro', score: rawScore, scoreMax: maxScore, correctas: correct, total: TOTAL });
     }
 
-    // Título motivador
     let title, msg;
     if (pct >= 85)      { title = '🏆 Excelente resultado'; msg = 'Estás muy bien preparado/a. ¡Sigue así!'; }
     else if (pct >= 65) { title = '👍 Buen trabajo';        msg = 'Vas por buen camino. Refuerza las áreas débiles.'; }
@@ -267,7 +314,6 @@ function initSimulacro(preguntas) {
     document.getElementById('simResultTitle').textContent = title;
     document.getElementById('simResultMsg').textContent   = msg;
 
-    // Stats
     const timeUsed = SECS - secsLeft;
     const mm = Math.floor(timeUsed / 60), ss = timeUsed % 60;
     document.getElementById('simResultRow').innerHTML = `
@@ -277,7 +323,6 @@ function initSimulacro(preguntas) {
       <div class="sim-result-stat"><strong>${rawScore.toFixed(1)}</strong><span>Puntaje final</span></div>
       <div class="sim-result-stat"><strong>${mm}:${String(ss).padStart(2,'0')}</strong><span>Tiempo usado</span></div>`;
 
-    // Por área
     const breakdown = document.getElementById('simAreaBreakdown');
     breakdown.innerHTML = Object.entries(areaMap).map(([area, data]) => {
       const p2 = Math.round(data.correct / data.total * 100);
@@ -288,14 +333,13 @@ function initSimulacro(preguntas) {
       </div>`;
     }).join('');
 
-    // Revisión de cada pregunta
     const reviewEl = document.getElementById('simReview');
+    const letters  = ['A','B','C','D','E'];
     reviewEl.innerHTML = preguntas.map((p, i) => {
-      const userAns = answers[i];
+      const userAns   = answers[i];
       const isCorrect = userAns === p.r;
       const isOmitted = userAns === null;
-      const status = isOmitted ? '⬜ Sin responder' : isCorrect ? '✅ Correcto' : '❌ Incorrecto';
-      const letters = ['A','B','C','D','E'];
+      const status    = isOmitted ? '⬜ Sin responder' : isCorrect ? '✅ Correcto' : '❌ Incorrecto';
       return `
         <div style="background:#fff;border:1.5px solid ${isCorrect ? 'rgba(16,185,129,0.2)' : isOmitted ? 'rgba(148,163,184,0.2)' : 'rgba(239,68,68,0.2)'};border-radius:1.25rem;padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:.75rem">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap">

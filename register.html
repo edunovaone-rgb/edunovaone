@@ -97,7 +97,6 @@
       font-size: 0.9rem;
     }
 
-    /* Grid 2 columnas */
     .reg-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -157,7 +156,6 @@
       padding: 0;
     }
 
-    /* Select arrow */
     .select-arrow {
       position: absolute;
       right: 1rem;
@@ -166,7 +164,6 @@
       font-size: 0.75rem;
     }
 
-    /* Checkbox */
     .reg-checkbox {
       display: flex;
       align-items: center;
@@ -223,7 +220,6 @@
       text-decoration: none;
     }
 
-    /* Validación */
     .auth-input-wrap input.invalid,
     .auth-input-wrap select.invalid {
       border-color: #ef4444 !important;
@@ -265,7 +261,7 @@
 
     <div class="auth-card-new">
       <h1 class="auth-card-title">Crear cuenta</h1>
-      <p class="auth-card-sub">Únete a miles de estudiantes</p>
+      <p class="auth-card-sub">-nete a miles de estudiantes</p>
 
       <form id="regForm" novalidate>
         <div style="display:grid;gap:0.85rem;">
@@ -306,8 +302,8 @@
             </div>
           </div>
 
-          <!-- Colegio y Grado -->
-          <div class="reg-grid">            <div style="display:grid;gap:0.2rem;">
+          <div class="reg-grid">
+            <div style="display:grid;gap:0.2rem;">
               <div class="auth-input-wrap">
                 <span class="auth-input-icon">🏫</span>
                 <select id="regSchool" required>
@@ -338,8 +334,6 @@
             </div>
           </div>
 
-          <!-- Código docente eliminado: el rol se asigna manualmente desde Firebase -->
-
           <label class="reg-checkbox">
             <input type="checkbox" id="regTerms" required />
             Acepto los <a href="terminos.html" target="_blank" style="color:var(--accent-strong);font-weight:700;text-decoration:none;">términos y condiciones</a>
@@ -360,20 +354,21 @@
     import { getAuth, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
     import { getFirestore, doc, setDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
+    // ── Proyecto activo: edunovaone-24593 ──
     const firebaseConfig = {
-      apiKey: "AIzaSyD4eHOmnHZNNxtnWQAdNfw6vGNC2t9g5eE",
-      authDomain: "edunova-library.firebaseapp.com",
-      projectId: "edunova-library",
-      storageBucket: "edunova-library.firebasestorage.app",
-      messagingSenderId: "707176884039",
-      appId: "1:707176884039:web:7c2b34c1bfcbdc7ec10e62"
+      apiKey:            "AIzaSyD_qJpWro8FU-rKknATXTYY9TK_tZ3t4Qc",
+      authDomain:        "edunovaone-24593.firebaseapp.com",
+      projectId:         "edunovaone-24593",
+      storageBucket:     "edunovaone-24593.firebasestorage.app",
+      messagingSenderId: "461700169783",
+      appId:             "1:461700169783:web:f0ec55d2db7974dddbbfb2",
+      measurementId:     "G-W3K2103X7M"
     };
 
     const app  = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db   = getFirestore(app);
 
-    // ── Helpers ──
     function togglePass(id, btn) {
       const input = document.getElementById(id);
       input.type = input.type === 'password' ? 'text' : 'password';
@@ -410,7 +405,6 @@
       btn.textContent = loading ? 'Creando cuenta...' : 'Crear cuenta';
     }
 
-    // ── Dominios permitidos ──
     const DOMINIOS_OK = [
       'gmail.com','hotmail.com','outlook.com','yahoo.com','yahoo.es',
       'icloud.com','aol.com','proton.me','protonmail.com','tuta.com',
@@ -423,23 +417,20 @@
       if (partes.length !== 2) return false;
       const d = partes[1];
       if (DOMINIOS_OK.includes(d)) return true;
-      if (/\.(edu|gob|gov)(\.[\w]{2,4})?$/.test(d)) return true;
+      if (/\.(edu|gob|gov)(\.\w{2,4})?$/.test(d)) return true;
       if (/\.com$/.test(d)) return true;
       return false;
     }
 
-    // ── Validación en tiempo real ──
     document.getElementById('regName').addEventListener('input', function() {
       setField('regName', 'regNameErr', this.value.trim().length >= 2);
     });
     document.getElementById('regUsername').addEventListener('input', function() {
       const val = this.value.trim();
-      const ok = /^[a-zA-Z0-9_]{3,20}$/.test(val);
-      setField('regUsername', 'regUsernameErr', ok, 'Solo letras, números y _ (3–20 caracteres)');
+      setField('regUsername', 'regUsernameErr', /^[a-zA-Z0-9_]{3,20}$/.test(val), 'Solo letras, números y _ (3–20 caracteres)');
     });
     document.getElementById('regEmail').addEventListener('input', function() {
-      setField('regEmail', 'regEmailErr', emailValido(this.value),
-        'Usa un correo válido: gmail.com, hotmail.com, outlook.com, etc.');
+      setField('regEmail', 'regEmailErr', emailValido(this.value), 'Usa un correo válido: gmail.com, hotmail.com, etc.');
     });
     document.getElementById('regPass').addEventListener('input', function() {
       setField('regPass', 'regPassErr', this.value.length >= 6);
@@ -457,7 +448,6 @@
       setField('regGrade', 'regGradeErr', this.value !== '');
     });
 
-    // ── Registro ──
     document.getElementById('regForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const name     = document.getElementById('regName').value.trim();
@@ -486,17 +476,15 @@
       try {
         const cred = await createUserWithEmailAndPassword(auth, email, pass);
         await updateProfile(cred.user, { displayName: name });
-        // Todos se registran como alumno — el admin cambia el rol en Firestore
         await setDoc(doc(db, 'usuarios', cred.user.uid), {
-          nombre: name,
-          username: username,
-          email: email,
-          colegio: school,
-          grado: grade,
-          rol: 'alumno',
+          nombre:    name,
+          username:  username,
+          email:     email,
+          colegio:   school,
+          grado:     grade,
+          rol:       'alumno',
           createdAt: new Date().toISOString()
         }, { merge: true });
-        // Incrementar contador público de estudiantes
         try {
           await setDoc(doc(db, 'stats', 'global'), { totalUsuarios: increment(1) }, { merge: true });
         } catch(e) {}
