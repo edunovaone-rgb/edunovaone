@@ -57,6 +57,9 @@ function initSimulacro(preguntas) {
           <li><span>📊</span>Al terminar verás tu puntaje por área y las respuestas correctas.</li>
           <li><span>💡</span>Si el tiempo se agota, el examen se envía automáticamente.</li>
         </ul>
+        <div class="sim-penalty-note" style="background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.2);border-radius:.85rem;padding:.85rem 1.1rem;font-size:.82rem;color:#b91c1c;margin-top:.5rem">
+          ⚠️ <strong>Sistema de puntaje:</strong> Correcta +1.0 · Incorrecta −0.3 · En blanco 0
+        </div>
         <button class="sim-start-btn" id="simStartBtn">🚀 Iniciar simulacro</button>
       </div>
 
@@ -150,10 +153,9 @@ function initSimulacro(preguntas) {
   }
 
   // ── RENDERIZAR PREGUNTA ─────────────────────────────────────────────
-  const LETTERS = ['A','B','C','D'];
+  const LETTERS = ['A','B','C','D','E'];  // ← 5 opciones
   function renderQuestion(idx) {
     const p = preguntas[idx];
-    const answered = answers[idx] !== null;
     progressF.style.width = ((idx + 1) / TOTAL * 100) + '%';
     progressL.textContent = `Pregunta ${idx + 1} de ${TOTAL}`;
     navStatus.textContent = answers.filter(a => a !== null).length + ' respondidas';
@@ -211,24 +213,40 @@ function initSimulacro(preguntas) {
     showResults();
   }
 
+  // ── PUNTAJE CON PENALIZACIÓN -0.3 ──────────────────────────────────
+  function calcScore(preguntas, answers) {
+    let score = 0;
+    preguntas.forEach((p, i) => {
+      if (answers[i] === null) return;          // omitida: 0
+      if (answers[i] === p.r) score += 1.0;    // correcta: +1
+      else score -= 0.3;                        // incorrecta: -0.3
+    });
+    return Math.max(0, Math.round(score * 10) / 10);
+  }
+
   function showResults() {
     results.classList.add('active');
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    let correct = 0;
-    const areaMap = {};  // area → {correct, total}
+    let correct = 0, incorrect = 0, omitted = 0;
+    const areaMap = {};
 
     preguntas.forEach((p, i) => {
-      if (!areaMap[p.area]) areaMap[p.area] = { correct: 0, total: 0 };
+      if (!areaMap[p.area]) areaMap[p.area] = { correct: 0, incorrect: 0, total: 0 };
       areaMap[p.area].total++;
-      if (answers[i] === p.r) { correct++; areaMap[p.area].correct++; }
+      if (answers[i] === null) { omitted++; }
+      else if (answers[i] === p.r) { correct++; areaMap[p.area].correct++; }
+      else { incorrect++; areaMap[p.area].incorrect++; }
     });
 
-    const pct = Math.round(correct / TOTAL * 100);
-    document.getElementById('simScoreCircle').style.setProperty('--pct', pct + '%');
-    document.getElementById('simScorePct').textContent = pct + '%';
+    const rawScore = calcScore(preguntas, answers);
+    const maxScore = TOTAL;
+    const pct = Math.round(rawScore / maxScore * 100);
 
-    // ── Registrar resultado para diagnóstico ──
+    document.getElementById('simScoreCircle').style.setProperty('--pct', pct + '%');
+    document.getElementById('simScorePct').textContent = rawScore.toFixed(1) + ' pts';
+
+    // Registrar resultado
     if (typeof window._enuEvalRegistrar === 'function') {
       const areaKey = (TITULO || '').toLowerCase().includes('matem') ? 'matematica'
         : (TITULO || '').toLowerCase().includes('cien')  ? 'ciencia'
@@ -237,7 +255,7 @@ function initSimulacro(preguntas) {
         : (TITULO || '').toLowerCase().includes('ingl')   ? 'ingles'
         : (TITULO || '').toLowerCase().includes('tecno')  ? 'tecnologia'
         : 'simulacro';
-      window._enuEvalRegistrar({ area: areaKey, grado: parseInt(localStorage.getItem('edunova_grado') || 5), tipo: 'simulacro', score: correct, scoreMax: TOTAL, correctas: correct, total: TOTAL });
+      window._enuEvalRegistrar({ area: areaKey, grado: parseInt(localStorage.getItem('edunova_grado') || 5), tipo: 'simulacro', score: rawScore, scoreMax: maxScore, correctas: correct, total: TOTAL });
     }
 
     // Título motivador
@@ -253,9 +271,10 @@ function initSimulacro(preguntas) {
     const timeUsed = SECS - secsLeft;
     const mm = Math.floor(timeUsed / 60), ss = timeUsed % 60;
     document.getElementById('simResultRow').innerHTML = `
-      <div class="sim-result-stat"><strong>${correct}</strong><span>Correctas</span></div>
-      <div class="sim-result-stat"><strong>${TOTAL - correct}</strong><span>Incorrectas</span></div>
-      <div class="sim-result-stat"><strong>${answers.filter(a=>a===null).length}</strong><span>Sin responder</span></div>
+      <div class="sim-result-stat"><strong>${correct}</strong><span>Correctas (+${correct}.0)</span></div>
+      <div class="sim-result-stat"><strong>${incorrect}</strong><span>Incorrectas (−${(incorrect*0.3).toFixed(1)})</span></div>
+      <div class="sim-result-stat"><strong>${omitted}</strong><span>En blanco</span></div>
+      <div class="sim-result-stat"><strong>${rawScore.toFixed(1)}</strong><span>Puntaje final</span></div>
       <div class="sim-result-stat"><strong>${mm}:${String(ss).padStart(2,'0')}</strong><span>Tiempo usado</span></div>`;
 
     // Por área
@@ -274,11 +293,13 @@ function initSimulacro(preguntas) {
     reviewEl.innerHTML = preguntas.map((p, i) => {
       const userAns = answers[i];
       const isCorrect = userAns === p.r;
-      const status = userAns === null ? '⬜ Sin responder' : isCorrect ? '✅ Correcto' : '❌ Incorrecto';
+      const isOmitted = userAns === null;
+      const status = isOmitted ? '⬜ Sin responder' : isCorrect ? '✅ Correcto' : '❌ Incorrecto';
+      const letters = ['A','B','C','D','E'];
       return `
-        <div style="background:#fff;border:1.5px solid ${isCorrect ? 'rgba(16,185,129,0.2)' : userAns===null ? 'rgba(148,163,184,0.2)' : 'rgba(239,68,68,0.2)'};border-radius:1.25rem;padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:.75rem">
+        <div style="background:#fff;border:1.5px solid ${isCorrect ? 'rgba(16,185,129,0.2)' : isOmitted ? 'rgba(148,163,184,0.2)' : 'rgba(239,68,68,0.2)'};border-radius:1.25rem;padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:.75rem">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap">
-            <span style="font-size:.78rem;font-weight:700;color:var(--text-muted)">Pregunta ${i+1} · ${p.area}</span>
+            <span style="font-size:.78rem;font-weight:700;color:var(--text-muted)">Pregunta ${i+1} · ${p.area}${p.tema ? ' · ' + p.tema : ''}</span>
             <span style="font-size:.78rem;font-weight:700">${status}</span>
           </div>
           <p style="margin:0;font-size:.92rem;font-weight:600;color:var(--text);line-height:1.6">${p.q}</p>
@@ -290,9 +311,10 @@ function initSimulacro(preguntas) {
               <span style="width:1.6rem;height:1.6rem;border-radius:.4rem;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;flex-shrink:0;
                 background:${j===p.r ? '#10b981' : j===userAns && !isCorrect ? '#ef4444' : 'rgba(99,102,241,0.1)'};
                 color:${j===p.r || (j===userAns && !isCorrect) ? '#fff' : 'var(--accent-strong)'}">
-                ${['A','B','C','D'][j]}</span>
+                ${letters[j]}</span>
               ${o}
             </div>`).join('')}
+          ${p.exp ? `<p style="margin:.25rem 0 0;font-size:.8rem;color:#6b7280;border-left:3px solid rgba(99,102,241,0.3);padding-left:.75rem;line-height:1.5">💡 ${p.exp}</p>` : ''}
         </div>`;
     }).join('');
 

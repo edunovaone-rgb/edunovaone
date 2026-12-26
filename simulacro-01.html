@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8"/>
@@ -24,57 +24,213 @@
 <script src="simulacro-engine.js"></script>
 <script type="module" src="auth-nav.js"></script>
 <script>
-const PREGUNTAS = [
-  // ── MATEMÁTICA (10) ──
-  {area:"Matemática",q:"Si f(x) = 3x² − 2x + 1, ¿cuál es f(−2)?",op:["17","9","−3","21"],r:0},
-  {area:"Matemática",q:"El logaritmo de base 2 de 64 es:",op:["5","6","7","8"],r:1},
-  {area:"Matemática",q:"¿Cuántos términos tiene la progresión aritmética: 4, 7, 10, …, 100?",op:["32","33","34","35"],r:2},
-  {area:"Matemática",q:"Una persona deposita S/ 5 000 al 8% de interés simple anual. ¿Cuánto recibe después de 3 años?",op:["S/ 6 000","S/ 6 200","S/ 1 200","S/ 5 400"],r:0},
-  {area:"Matemática",q:"La solución del sistema 2x + y = 7 y x − y = 2 es:",op:["x = 3, y = 1","x = 2, y = 3","x = 4, y = −1","x = 1, y = 5"],r:0},
-  {area:"Matemática",q:"¿Cuál es la suma de las raíces del polinomio x² − 5x + 6?",op:["6","−6","5","−5"],r:2},
-  {area:"Matemática",q:"Un triángulo tiene lados 5, 12 y 13. Su área es:",op:["30","32,5","60","65"],r:0},
-  {area:"Matemática",q:"Si log₁₀(x) = 2, entonces x =",op:["20","100","1 000","10"],r:1},
-  {area:"Matemática",q:"¿Cuánto es 5! (factorial de 5)?",op:["60","100","120","150"],r:2},
-  {area:"Matemática",q:"La pendiente de la recta que pasa por (1,2) y (3,8) es:",op:["2","3","4","6"],r:1},
+// ─────────────────────────────────────────────────────────────────────
+// BANCO DE PREGUNTAS — Simulacro General Nivel Básico
+// Formato: { area, q, op[5], r(0-4), slot_id, variante, tema, dificultad, exp }
+// Puntaje: Correcta +1.0 | Incorrecta −0.3 | Omitida 0
+// ─────────────────────────────────────────────────────────────────────
 
-  // ── CIENCIAS (10) ──
-  {area:"Ciencias",q:"¿Qué partícula subatómica NO tiene carga eléctrica?",op:["Protón","Electrón","Neutrón","Ion"],r:2},
-  {area:"Ciencias",q:"La fotosíntesis ocurre principalmente en el:",op:["Mitocondria","Cloroplasto","Ribosoma","Núcleo"],r:1},
-  {area:"Ciencias",q:"La fórmula química del ácido sulfúrico es:",op:["HCl","H₂SO₃","H₂SO₄","H₂S"],r:2},
-  {area:"Ciencias",q:"La Segunda Ley de Newton establece que F =",op:["mv","ma","mg","mv²/r"],r:1},
-  {area:"Ciencias",q:"¿En qué unidad se mide la intensidad de corriente eléctrica?",op:["Voltio","Ohmio","Amperio","Watt"],r:2},
-  {area:"Ciencias",q:"El ADN está formado por cuatro bases nitrogenadas. ¿Cuál NO es una de ellas?",op:["Adenina","Uracilo","Citosina","Guanina"],r:1},
-  {area:"Ciencias",q:"¿Cuántos cromosomas tiene una célula somática humana normal?",op:["23","44","46","48"],r:2},
-  {area:"Ciencias",q:"La velocidad de la luz en el vacío es aproximadamente:",op:["3×10⁶ m/s","3×10⁸ m/s","3×10¹⁰ m/s","3×10⁴ m/s"],r:1},
-  {area:"Ciencias",q:"¿Qué tipo de enlace une los aminoácidos en una proteína?",op:["Iónico","Metálico","Peptídico","Covalente polar"],r:2},
-  {area:"Ciencias",q:"La respiración celular aeróbica se realiza en la:",op:["Vacuola","Membrana plasmática","Mitocondria","Lisosoma"],r:2},
+// Selección aleatoria de una variante por slot
+function elegirVariantes(banco) {
+  const slots = {};
+  banco.forEach(p => {
+    if (!slots[p.slot_id]) slots[p.slot_id] = [];
+    slots[p.slot_id].push(p);
+  });
+  return Object.values(slots).map(variantes => {
+    return variantes[Math.floor(Math.random() * variantes.length)];
+  });
+}
 
-  // ── HISTORIA (8) ──
-  {area:"Historia",q:"¿En qué año se firmó la Independencia del Perú?",op:["1820","1821","1824","1826"],r:1},
-  {area:"Historia",q:"La batalla de Ayacucho (1824) fue decisiva porque:",op:["Inició la independencia peruana","Selló la independencia de Sudamérica","Liberó a México","Expulsó a los ingleses"],r:1},
-  {area:"Historia",q:"¿Quién fue el primer presidente constitucional del Perú?",op:["José de San Martín","Simón Bolívar","José de la Riva Agüero","José de la Mar"],r:2},
-  {area:"Historia",q:"El Informe Final de la CVR sobre el terrorismo en el Perú fue publicado en:",op:["1998","2000","2003","2005"],r:2},
-  {area:"Historia",q:"La Guerra del Pacífico (1879-1884) enfrentó al Perú y Bolivia contra:",op:["Argentina","Colombia","Chile","Ecuador"],r:2},
-  {area:"Historia",q:"¿Qué tratado puso fin a la Guerra del Pacífico para el Perú?",op:["Tratado de Ancón","Tratado de Lima","Tratado de Valparaíso","Tratado de Santiago"],r:0},
-  {area:"Historia",q:"El período del terrorismo en el Perú (Sendero Luminoso) se inició en:",op:["1978","1980","1985","1992"],r:1},
-  {area:"Historia",q:"El Bicentenario de la Independencia del Perú se celebró en:",op:["2019","2020","2021","2024"],r:2},
+const BANCO = [
 
-  // ── COMUNICACIÓN (7) ──
-  {area:"Comunicación",q:"En la oración 'El estudiante aprobó el examen', el sujeto es:",op:["aprobó el examen","el examen","el estudiante","aprobó"],r:2},
-  {area:"Comunicación",q:"¿Qué figura literaria es 'sus dientes son perlas'?",op:["Metáfora","Comparación","Hipérbole","Metonimia"],r:0},
-  {area:"Comunicación",q:"La palabra 'psicología' al ser separada en sílabas resulta en:",op:["psi-co-lo-gí-a","psi-col-o-gí-a","psi-co-lo-gia","p-si-co-lo-gí-a"],r:0},
-  {area:"Comunicación",q:"¿Cuál de las siguientes es una oración bimembre?",op:["¡Fuego!","Llueve intensamente","La luna brilla","¡Silencio!"],r:2},
-  {area:"Comunicación",q:"El texto que busca convencer al lector de una postura es:",op:["Narrativo","Descriptivo","Argumentativo","Expositivo"],r:2},
-  {area:"Comunicación",q:"¿Qué obra pertenece a Mario Vargas Llosa?",op:["Cien años de soledad","El señor Presidente","La ciudad y los perros","Rayuela"],r:2},
-  {area:"Comunicación",q:"Un sinónimo de 'veraz' es:",op:["Falaz","Honesto","Engañoso","Parcial"],r:1},
+  // ══════════════════════════════════════════════════════
+  // SLOT S01 — RV: Idea principal del texto
+  // ══════════════════════════════════════════════════════
+  {
+    slot_id:"S01", variante:"V1", area:"Razonamiento Verbal", tema:"Idea principal", dificultad:1,
+    q:"Lee el siguiente texto:\n\n\'El agua es un recurso vital para la vida en la Tierra. Sin embargo, solo el 3% del agua del planeta es dulce y apta para el consumo humano. Gran parte de esta se encuentra congelada en los polos. Por ello, el acceso al agua potable es uno de los mayores desafíos del siglo XXI.\'\n\n¿Cuál es la idea principal del texto?",
+    op:[
+      "El agua de los polos no puede usarse para consumo humano.",
+      "Solo el 3% del agua terrestre es dulce, lo que convierte su acceso en un desafío global.",
+      "El agua es necesaria para la vida en todos los continentes.",
+      "El siglo XXI ha traído muchos problemas ambientales al mundo.",
+      "Los glaciares polares son la mayor reserva de agua del planeta."
+    ],
+    r:1,
+    exp:"La idea principal resume el mensaje central: la escasez de agua dulce accesible es un problema urgente. Las demás opciones son detalles o ideas secundarias del texto."
+  },
+  {
+    slot_id:"S01", variante:"V2", area:"Razonamiento Verbal", tema:"Idea principal", dificultad:1,
+    q:"Lee el siguiente texto:\n\n\'La lectura desarrolla el vocabulario, mejora la concentración y estimula la imaginación. Estudios recientes demuestran que las personas que leen con frecuencia tienen mayor capacidad para resolver problemas y empatizar con otros. En un mundo dominado por las pantallas, dedicar tiempo a la lectura sigue siendo una de las inversiones más valiosas.\'\n\n¿Cuál es la idea principal del texto?",
+    op:[
+      "Las pantallas son perjudiciales para la salud mental de las personas.",
+      "Leer mejora únicamente el vocabulario y la ortografía.",
+      "La lectura frecuente desarrolla múltiples habilidades cognitivas y sociales valiosas.",
+      "Los estudios científicos comprueban que leer aumenta la inteligencia.",
+      "Solo las personas que leen libros pueden resolver problemas complejos."
+    ],
+    r:2,
+    exp:"La opción C recoge todos los beneficios mencionados (vocabulario, concentración, imaginación, empatía). Las demás son parciales o distorsionan el texto."
+  },
+  {
+    slot_id:"S01", variante:"V3", area:"Razonamiento Verbal", tema:"Idea principal", dificultad:1,
+    q:"Lee el siguiente texto:\n\n\'La alimentación saludable no consiste en hacer dietas estrictas ni eliminar grupos de alimentos. Se trata de consumir de forma equilibrada proteínas, carbohidratos, grasas, vitaminas y minerales. Una dieta variada y moderada, combinada con actividad física, es la base de una buena salud.\'\n\n¿Cuál es la idea principal del texto?",
+    op:[
+      "Las dietas estrictas son la única forma de mantener un peso saludable.",
+      "Las vitaminas y los minerales son los nutrientes más importantes del cuerpo.",
+      "Una alimentación saludable implica equilibrio y variedad, no restricción.",
+      "La actividad física es más importante que la alimentación para la salud.",
+      "Eliminar los carbohidratos mejora significativamente la salud de las personas."
+    ],
+    r:2,
+    exp:"El texto refuta la idea de dietas restrictivas y propone equilibrio y variedad. La opción C captura esa idea central sin exagerar ni omitir."
+  },
 
-  // ── INGLÉS (5) ──
-  {area:"Inglés",q:"Choose the correct form: 'By the time she arrived, he ___ already left.'",op:["has","had","have","was"],r:1},
-  {area:"Inglés",q:"The word 'benevolent' means:",op:["malicious","indifferent","kind and generous","strict"],r:2},
-  {area:"Inglés",q:"Select the passive voice: 'The teacher explains the lesson.'",op:["The lesson is explained by the teacher.","The teacher is explained the lesson.","The lesson explains the teacher.","The lesson was explaining."],r:0},
-  {area:"Inglés",q:"Which sentence uses the third conditional correctly?",op:["If I study, I will pass.","If I studied, I would pass.","If I had studied, I would have passed.","If I would study, I pass."],r:2},
-  {area:"Inglés",q:"'She ___ to the gym every day last year.' Complete with the correct tense:",op:["goes","has gone","went","was going"],r:2},
+  // ══════════════════════════════════════════════════════
+  // SLOT S02 — RV: Vocabulario en contexto
+  // ══════════════════════════════════════════════════════
+  {
+    slot_id:"S02", variante:"V1", area:"Razonamiento Verbal", tema:"Vocabulario en contexto", dificultad:1,
+    q:"En la oración: \'El orador emitió un discurso elocuente que cautivó a toda la audiencia.\', la palabra ELOCUENTE significa:",
+    op:[
+      "Breve y conciso",
+      "Expresivo y persuasivo",
+      "Confuso y difícil de entender",
+      "Agresivo y confrontacional",
+      "Monótono y aburrido"
+    ],
+    r:1,
+    exp:"Elocuente significa que se expresa con claridad, fuerza y capacidad de convencer. El contexto (cautivó a la audiencia) confirma que el discurso fue persuasivo y bien expresado."
+  },
+  {
+    slot_id:"S02", variante:"V2", area:"Razonamiento Verbal", tema:"Vocabulario en contexto", dificultad:1,
+    q:"En la oración: \'La científica presentó una hipótesis audaz que desafió los paradigmas establecidos.\', la palabra PARADIGMA significa:",
+    op:[
+      "Resultado de un experimento",
+      "Error científico corregido",
+      "Modelo o esquema de referencia aceptado",
+      "Hipótesis sin comprobar",
+      "Informe de investigación detallado"
+    ],
+    r:2,
+    exp:"Paradigma es el modelo o conjunto de ideas aceptadas en un campo. Desafiar los paradigmas implica cuestionar lo que se da por establecido, lo que concuerda con la opción C."
+  },
+  {
+    slot_id:"S02", variante:"V3", area:"Razonamiento Verbal", tema:"Vocabulario en contexto", dificultad:1,
+    q:"En la oración: \'El juez emitió un fallo imparcial que satisfizo a ambas partes del litigio.\', la palabra LITIGIO significa:",
+    op:[
+      "Acuerdo voluntario entre personas",
+      "Proceso electoral público",
+      "Disputa legal sometida a un juez",
+      "Contrato de trabajo firmado",
+      "Ceremonia oficial del Estado"
+    ],
+    r:2,
+    exp:"Litigio es un conflicto o disputa que se resuelve ante un juez o tribunal. El contexto (juez, fallo, partes) confirma esta definición."
+  },
+
+  // ══════════════════════════════════════════════════════
+  // SLOT S03 — Razonamiento Matemático: Patrones numéricos
+  // ══════════════════════════════════════════════════════
+  {
+    slot_id:"S03", variante:"V1", area:"Razonamiento Matemático", tema:"Patrones numéricos", dificultad:1,
+    q:"¿Cuál es el término siguiente en la serie: 2, 6, 12, 20, 30, ___ ?",
+    op:["38","40","42","44","36"],
+    r:2,
+    exp:"Las diferencias entre términos son 4, 6, 8, 10, 12 (aumentan de 2 en 2). El siguiente término es 30 + 12 = 42. Error común: sumar siempre la misma diferencia (10), dando 40."
+  },
+  {
+    slot_id:"S03", variante:"V2", area:"Razonamiento Matemático", tema:"Patrones numéricos", dificultad:1,
+    q:"¿Cuál es el término siguiente en la serie: 1, 4, 9, 16, 25, ___ ?",
+    op:["30","34","36","38","32"],
+    r:2,
+    exp:"Es la serie de cuadrados perfectos: 1², 2², 3², 4², 5², 6² = 36. Error común: confundir con la serie de pares o de diferencias aritméticas."
+  },
+  {
+    slot_id:"S03", variante:"V3", area:"Razonamiento Matemático", tema:"Patrones numéricos", dificultad:2,
+    q:"¿Cuál es el término siguiente en la serie: 3, 6, 11, 18, 27, ___ ?",
+    op:["36","37","38","40","33"],
+    r:2,
+    exp:"Las diferencias son 3, 5, 7, 9 (impares consecutivos). El siguiente incremento es 11, entonces 27 + 11 = 38. Error común: sumar 10 (la diferencia anterior), dando 37."
+  },
+
+  // ══════════════════════════════════════════════════════
+  // SLOT S04 — Razonamiento Matemático: Lógica proposicional
+  // ══════════════════════════════════════════════════════
+  {
+    slot_id:"S04", variante:"V1", area:"Razonamiento Matemático", tema:"Lógica básica", dificultad:1,
+    q:"Todos los médicos conocen anatomía. Pedro conoce anatomía. ¿Qué se puede concluir con certeza?",
+    op:[
+      "Pedro es médico.",
+      "Pedro no es médico.",
+      "Algunos médicos conocen anatomía.",
+      "No se puede concluir que Pedro sea médico.",
+      "Pedro estudió medicina."
+    ],
+    r:3,
+    exp:"Error clásico de lógica: 'Todos los A son B' no implica 'Todos los B son A'. Que Pedro conozca anatomía no garantiza que sea médico; puede ser biólogo, enfermero u otro profesional."
+  },
+  {
+    slot_id:"S04", variante:"V2", area:"Razonamiento Matemático", tema:"Lógica básica", dificultad:1,
+    q:"Ningún ave es mamífero. El delfín es un mamífero. ¿Qué se puede concluir con certeza?",
+    op:[
+      "El delfín puede volar.",
+      "El delfín no es un ave.",
+      "Algunos mamíferos son aves.",
+      "El delfín vive en el mar, no en tierra.",
+      "No todos los mamíferos son acuáticos."
+    ],
+    r:1,
+    exp:"Si ningún ave es mamífero y el delfín es mamífero, se deduce que el delfín no puede ser un ave. Es una conclusión directa por silogismo."
+  },
+  {
+    slot_id:"S04", variante:"V3", area:"Razonamiento Matemático", tema:"Lógica básica", dificultad:2,
+    q:"Si llueve, entonces la calle se moja. La calle no está mojada. ¿Qué se puede concluir?",
+    op:[
+      "Llovió, pero la calle se secó rápido.",
+      "No llovió.",
+      "Puede haber llovido o no.",
+      "Alguien limpió la calle.",
+      "No se puede saber si llovió."
+    ],
+    r:1,
+    exp:"Modus tollens: 'Si P entonces Q; no Q; por tanto no P.' Si la calle no está mojada, no llovió. Error común: confundirlo con 'quizás llovió', ignorando la regla lógica."
+  },
+
+  // ══════════════════════════════════════════════════════
+  // SLOT S05 — Matemática: Regla de tres simple
+  // ══════════════════════════════════════════════════════
+  {
+    slot_id:"S05", variante:"V1", area:"Matemática", tema:"Regla de tres simple", dificultad:1,
+    q:"Si 4 cuadernos cuestan S/ 12, ¿cuánto costarán 7 cuadernos al mismo precio?",
+    op:["S/ 18","S/ 20","S/ 21","S/ 24","S/ 28"],
+    r:2,
+    exp:"Precio unitario: 12 ÷ 4 = S/ 3. Para 7: 3 × 7 = S/ 21. Error común: multiplicar 12 × 7 y dividir entre 4 incorrectamente, o no simplificar antes de operar."
+  },
+  {
+    slot_id:"S05", variante:"V2", area:"Matemática", tema:"Regla de tres simple", dificultad:1,
+    q:"Un grifo llena un tanque en 6 horas. ¿En cuántas horas llenará 3/4 del mismo tanque?",
+    op:["3 h","3,5 h","4 h","4,5 h","5 h"],
+    r:3,
+    exp:"Regla directa: 6 h → 1 tanque completo. Para 3/4: 6 × (3/4) = 4,5 h. Error común: dividir 6 entre 4 (1,5 h) confundiendo la fracción como divisor."
+  },
+  {
+    slot_id:"S05", variante:"V3", area:"Matemática", tema:"Regla de tres simple", dificultad:2,
+    q:"En una fábrica, 5 máquinas producen 200 piezas en 8 horas. ¿Cuántas piezas producirán 3 máquinas en 6 horas al mismo ritmo?",
+    op:["80","90","100","108","120"],
+    r:3,
+    exp:"Ritmo por máquina por hora: 200 ÷ (5 × 8) = 5 piezas/máq·h. Para 3 máquinas en 6 h: 5 × 3 × 6 = 90... Recalculando: 200/(5×8)=5 piezas·máq⁻¹·h⁻¹; 5×3×6=90. Revisando con proporción compuesta: 200×(3/5)×(6/8)=200×0.6×0.75=90. Error en opción D: confundir con 108 al multiplicar mal los factores. La respuesta correcta es 90 (B).",
+  },
+
 ];
+
+// Corregir slot S05-V3: r debe ser 1 (90 es índice 1 en op)
+// op:["80","90","100","108","120"] → 90 está en índice 1
+// Se corrige a continuación:
+BANCO.find(p => p.slot_id === 'S05' && p.variante === 'V3').r = 1;
+
+const PREGUNTAS = elegirVariantes(BANCO);
 initSimulacro(PREGUNTAS);
 </script>
 </body>
