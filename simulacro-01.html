@@ -30,205 +30,293 @@
 // Puntaje: Correcta +1.0 | Incorrecta −0.3 | Omitida 0
 // ─────────────────────────────────────────────────────────────────────
 
-// Selección aleatoria de una variante por slot
+// Selección aleatoria de una variante por slot (sin repetir slot_id)
 function elegirVariantes(banco) {
   const slots = {};
   banco.forEach(p => {
     if (!slots[p.slot_id]) slots[p.slot_id] = [];
     slots[p.slot_id].push(p);
   });
-  return Object.values(slots).map(variantes => {
-    return variantes[Math.floor(Math.random() * variantes.length)];
-  });
+  // Ordena los slots numéricamente para mantener el orden del examen
+  return Object.keys(slots)
+    .sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1)))
+    .map(key => {
+      const variantes = slots[key];
+      return variantes[Math.floor(Math.random() * variantes.length)];
+    });
 }
 
 const BANCO = [
 
   // ══════════════════════════════════════════════════════
-  // SLOT S01 — RV: Idea principal del texto
+  // S01 — Razonamiento Verbal · Idea principal
   // ══════════════════════════════════════════════════════
   {
     slot_id:"S01", variante:"V1", area:"Razonamiento Verbal", tema:"Idea principal", dificultad:1,
     q:"Lee el siguiente texto:\n\n\'El agua es un recurso vital para la vida en la Tierra. Sin embargo, solo el 3% del agua del planeta es dulce y apta para el consumo humano. Gran parte de esta se encuentra congelada en los polos. Por ello, el acceso al agua potable es uno de los mayores desafíos del siglo XXI.\'\n\n¿Cuál es la idea principal del texto?",
-    op:[
-      "El agua de los polos no puede usarse para consumo humano.",
-      "Solo el 3% del agua terrestre es dulce, lo que convierte su acceso en un desafío global.",
-      "El agua es necesaria para la vida en todos los continentes.",
-      "El siglo XXI ha traído muchos problemas ambientales al mundo.",
-      "Los glaciares polares son la mayor reserva de agua del planeta."
-    ],
+    op:["El agua de los polos no puede usarse para consumo humano.","Solo el 3% del agua terrestre es dulce, lo que convierte su acceso en un desafío global.","El agua es necesaria para la vida en todos los continentes.","El siglo XXI ha traído muchos problemas ambientales al mundo.","Los glaciares polares son la mayor reserva de agua del planeta."],
     r:1,
     exp:"La idea principal resume el mensaje central: la escasez de agua dulce accesible es un problema urgente. Las demás opciones son detalles o ideas secundarias del texto."
   },
   {
     slot_id:"S01", variante:"V2", area:"Razonamiento Verbal", tema:"Idea principal", dificultad:1,
     q:"Lee el siguiente texto:\n\n\'La lectura desarrolla el vocabulario, mejora la concentración y estimula la imaginación. Estudios recientes demuestran que las personas que leen con frecuencia tienen mayor capacidad para resolver problemas y empatizar con otros. En un mundo dominado por las pantallas, dedicar tiempo a la lectura sigue siendo una de las inversiones más valiosas.\'\n\n¿Cuál es la idea principal del texto?",
-    op:[
-      "Las pantallas son perjudiciales para la salud mental de las personas.",
-      "Leer mejora únicamente el vocabulario y la ortografía.",
-      "La lectura frecuente desarrolla múltiples habilidades cognitivas y sociales valiosas.",
-      "Los estudios científicos comprueban que leer aumenta la inteligencia.",
-      "Solo las personas que leen libros pueden resolver problemas complejos."
-    ],
+    op:["Las pantallas son perjudiciales para la salud mental de las personas.","Leer mejora únicamente el vocabulario y la ortografía.","La lectura frecuente desarrolla múltiples habilidades cognitivas y sociales valiosas.","Los estudios científicos comprueban que leer aumenta la inteligencia.","Solo las personas que leen libros pueden resolver problemas complejos."],
     r:2,
-    exp:"La opción C recoge todos los beneficios mencionados (vocabulario, concentración, imaginación, empatía). Las demás son parciales o distorsionan el texto."
+    exp:"La opción C recoge todos los beneficios mencionados. Las demás son parciales o distorsionan el texto."
   },
   {
     slot_id:"S01", variante:"V3", area:"Razonamiento Verbal", tema:"Idea principal", dificultad:1,
     q:"Lee el siguiente texto:\n\n\'La alimentación saludable no consiste en hacer dietas estrictas ni eliminar grupos de alimentos. Se trata de consumir de forma equilibrada proteínas, carbohidratos, grasas, vitaminas y minerales. Una dieta variada y moderada, combinada con actividad física, es la base de una buena salud.\'\n\n¿Cuál es la idea principal del texto?",
-    op:[
-      "Las dietas estrictas son la única forma de mantener un peso saludable.",
-      "Las vitaminas y los minerales son los nutrientes más importantes del cuerpo.",
-      "Una alimentación saludable implica equilibrio y variedad, no restricción.",
-      "La actividad física es más importante que la alimentación para la salud.",
-      "Eliminar los carbohidratos mejora significativamente la salud de las personas."
-    ],
+    op:["Las dietas estrictas son la única forma de mantener un peso saludable.","Las vitaminas y los minerales son los nutrientes más importantes del cuerpo.","Una alimentación saludable implica equilibrio y variedad, no restricción.","La actividad física es más importante que la alimentación para la salud.","Eliminar los carbohidratos mejora significativamente la salud de las personas."],
     r:2,
     exp:"El texto refuta la idea de dietas restrictivas y propone equilibrio y variedad. La opción C captura esa idea central sin exagerar ni omitir."
   },
 
   // ══════════════════════════════════════════════════════
-  // SLOT S02 — RV: Vocabulario en contexto
+  // S02 — Razonamiento Verbal · Vocabulario en contexto
   // ══════════════════════════════════════════════════════
   {
     slot_id:"S02", variante:"V1", area:"Razonamiento Verbal", tema:"Vocabulario en contexto", dificultad:1,
     q:"En la oración: \'El orador emitió un discurso elocuente que cautivó a toda la audiencia.\', la palabra ELOCUENTE significa:",
-    op:[
-      "Breve y conciso",
-      "Expresivo y persuasivo",
-      "Confuso y difícil de entender",
-      "Agresivo y confrontacional",
-      "Monótono y aburrido"
-    ],
+    op:["Breve y conciso","Expresivo y persuasivo","Confuso y difícil de entender","Agresivo y confrontacional","Monótono y aburrido"],
     r:1,
-    exp:"Elocuente significa que se expresa con claridad, fuerza y capacidad de convencer. El contexto (cautivó a la audiencia) confirma que el discurso fue persuasivo y bien expresado."
+    exp:"Elocuente significa que se expresa con claridad, fuerza y capacidad de convencer. El contexto (cautivó a la audiencia) lo confirma."
   },
   {
     slot_id:"S02", variante:"V2", area:"Razonamiento Verbal", tema:"Vocabulario en contexto", dificultad:1,
     q:"En la oración: \'La científica presentó una hipótesis audaz que desafió los paradigmas establecidos.\', la palabra PARADIGMA significa:",
-    op:[
-      "Resultado de un experimento",
-      "Error científico corregido",
-      "Modelo o esquema de referencia aceptado",
-      "Hipótesis sin comprobar",
-      "Informe de investigación detallado"
-    ],
+    op:["Resultado de un experimento","Error científico corregido","Modelo o esquema de referencia aceptado","Hipótesis sin comprobar","Informe de investigación detallado"],
     r:2,
-    exp:"Paradigma es el modelo o conjunto de ideas aceptadas en un campo. Desafiar los paradigmas implica cuestionar lo que se da por establecido, lo que concuerda con la opción C."
+    exp:"Paradigma es el modelo o conjunto de ideas aceptadas en un campo. Desafiar los paradigmas implica cuestionar lo que se da por establecido."
   },
   {
     slot_id:"S02", variante:"V3", area:"Razonamiento Verbal", tema:"Vocabulario en contexto", dificultad:1,
     q:"En la oración: \'El juez emitió un fallo imparcial que satisfizo a ambas partes del litigio.\', la palabra LITIGIO significa:",
-    op:[
-      "Acuerdo voluntario entre personas",
-      "Proceso electoral público",
-      "Disputa legal sometida a un juez",
-      "Contrato de trabajo firmado",
-      "Ceremonia oficial del Estado"
-    ],
+    op:["Acuerdo voluntario entre personas","Proceso electoral público","Disputa legal sometida a un juez","Contrato de trabajo firmado","Ceremonia oficial del Estado"],
     r:2,
-    exp:"Litigio es un conflicto o disputa que se resuelve ante un juez o tribunal. El contexto (juez, fallo, partes) confirma esta definición."
+    exp:"Litigio es un conflicto o disputa que se resuelve ante un juez o tribunal. El contexto (juez, fallo, partes) lo confirma."
   },
 
   // ══════════════════════════════════════════════════════
-  // SLOT S03 — Razonamiento Matemático: Patrones numéricos
+  // S03 — Razonamiento Matemático · Patrones numéricos
   // ══════════════════════════════════════════════════════
   {
     slot_id:"S03", variante:"V1", area:"Razonamiento Matemático", tema:"Patrones numéricos", dificultad:1,
     q:"¿Cuál es el término siguiente en la serie: 2, 6, 12, 20, 30, ___ ?",
     op:["38","40","42","44","36"],
     r:2,
-    exp:"Las diferencias entre términos son 4, 6, 8, 10, 12 (aumentan de 2 en 2). El siguiente término es 30 + 12 = 42. Error común: sumar siempre la misma diferencia (10), dando 40."
+    exp:"Diferencias: 4, 6, 8, 10, 12 (crecen de 2 en 2). Siguiente: 30 + 12 = 42. Error común: sumar siempre 10, dando 40."
   },
   {
     slot_id:"S03", variante:"V2", area:"Razonamiento Matemático", tema:"Patrones numéricos", dificultad:1,
     q:"¿Cuál es el término siguiente en la serie: 1, 4, 9, 16, 25, ___ ?",
     op:["30","34","36","38","32"],
     r:2,
-    exp:"Es la serie de cuadrados perfectos: 1², 2², 3², 4², 5², 6² = 36. Error común: confundir con la serie de pares o de diferencias aritméticas."
+    exp:"Serie de cuadrados perfectos: 1², 2², 3², 4², 5², 6² = 36. Error común: confundir con progresion aritmética de diferencia constante."
   },
   {
     slot_id:"S03", variante:"V3", area:"Razonamiento Matemático", tema:"Patrones numéricos", dificultad:2,
     q:"¿Cuál es el término siguiente en la serie: 3, 6, 11, 18, 27, ___ ?",
     op:["36","37","38","40","33"],
     r:2,
-    exp:"Las diferencias son 3, 5, 7, 9 (impares consecutivos). El siguiente incremento es 11, entonces 27 + 11 = 38. Error común: sumar 10 (la diferencia anterior), dando 37."
+    exp:"Diferencias: 3, 5, 7, 9 (impares consecutivos). Siguiente incremento: 11, entonces 27 + 11 = 38. Error común: sumar 10 (la diferencia anterior), dando 37."
   },
 
   // ══════════════════════════════════════════════════════
-  // SLOT S04 — Razonamiento Matemático: Lógica proposicional
+  // S04 — Razonamiento Matemático · Lógica básica
   // ══════════════════════════════════════════════════════
   {
     slot_id:"S04", variante:"V1", area:"Razonamiento Matemático", tema:"Lógica básica", dificultad:1,
     q:"Todos los médicos conocen anatomía. Pedro conoce anatomía. ¿Qué se puede concluir con certeza?",
-    op:[
-      "Pedro es médico.",
-      "Pedro no es médico.",
-      "Algunos médicos conocen anatomía.",
-      "No se puede concluir que Pedro sea médico.",
-      "Pedro estudió medicina."
-    ],
+    op:["Pedro es médico.","Pedro no es médico.","Algunos médicos conocen anatomía.","No se puede concluir que Pedro sea médico.","Pedro estudió medicina."],
     r:3,
-    exp:"Error clásico de lógica: 'Todos los A son B' no implica 'Todos los B son A'. Que Pedro conozca anatomía no garantiza que sea médico; puede ser biólogo, enfermero u otro profesional."
+    exp:"'Todos los A son B' no implica 'Todos los B son A'. Pedro puede conocer anatomía siendo biólogo, enfermero u otro profesional."
   },
   {
     slot_id:"S04", variante:"V2", area:"Razonamiento Matemático", tema:"Lógica básica", dificultad:1,
     q:"Ningún ave es mamífero. El delfín es un mamífero. ¿Qué se puede concluir con certeza?",
-    op:[
-      "El delfín puede volar.",
-      "El delfín no es un ave.",
-      "Algunos mamíferos son aves.",
-      "El delfín vive en el mar, no en tierra.",
-      "No todos los mamíferos son acuáticos."
-    ],
+    op:["El delfín puede volar.","El delfín no es un ave.","Algunos mamíferos son aves.","El delfín vive en el mar, no en tierra.","No todos los mamíferos son acuáticos."],
     r:1,
-    exp:"Si ningún ave es mamífero y el delfín es mamífero, se deduce que el delfín no puede ser un ave. Es una conclusión directa por silogismo."
+    exp:"Silogismo directo: si ningún ave es mamífero y el delfín es mamífero, entonces el delfín no puede ser un ave."
   },
   {
     slot_id:"S04", variante:"V3", area:"Razonamiento Matemático", tema:"Lógica básica", dificultad:2,
     q:"Si llueve, entonces la calle se moja. La calle no está mojada. ¿Qué se puede concluir?",
-    op:[
-      "Llovió, pero la calle se secó rápido.",
-      "No llovió.",
-      "Puede haber llovido o no.",
-      "Alguien limpió la calle.",
-      "No se puede saber si llovió."
-    ],
+    op:["Llovió, pero la calle se secó rápido.","No llovió.","Puede haber llovido o no.","Alguien limpió la calle.","No se puede saber si llovió."],
     r:1,
-    exp:"Modus tollens: 'Si P entonces Q; no Q; por tanto no P.' Si la calle no está mojada, no llovió. Error común: confundirlo con 'quizás llovió', ignorando la regla lógica."
+    exp:"Modus tollens: 'Si P entonces Q; no Q; por tanto no P.' La calle no está mojada, luego no llovió. Error común: pensar que quizás llovió y se secó."
   },
 
   // ══════════════════════════════════════════════════════
-  // SLOT S05 — Matemática: Regla de tres simple
+  // S05 — Matemática · Regla de tres simple
   // ══════════════════════════════════════════════════════
   {
     slot_id:"S05", variante:"V1", area:"Matemática", tema:"Regla de tres simple", dificultad:1,
     q:"Si 4 cuadernos cuestan S/ 12, ¿cuánto costarán 7 cuadernos al mismo precio?",
     op:["S/ 18","S/ 20","S/ 21","S/ 24","S/ 28"],
     r:2,
-    exp:"Precio unitario: 12 ÷ 4 = S/ 3. Para 7: 3 × 7 = S/ 21. Error común: multiplicar 12 × 7 y dividir entre 4 incorrectamente, o no simplificar antes de operar."
+    exp:"Precio unitario: 12 ÷ 4 = S/ 3. Para 7: 3 × 7 = S/ 21. Error común: multiplicar 12 × 7 sin dividir entre 4."
   },
   {
     slot_id:"S05", variante:"V2", area:"Matemática", tema:"Regla de tres simple", dificultad:1,
     q:"Un grifo llena un tanque en 6 horas. ¿En cuántas horas llenará 3/4 del mismo tanque?",
     op:["3 h","3,5 h","4 h","4,5 h","5 h"],
     r:3,
-    exp:"Regla directa: 6 h → 1 tanque completo. Para 3/4: 6 × (3/4) = 4,5 h. Error común: dividir 6 entre 4 (1,5 h) confundiendo la fracción como divisor."
+    exp:"Proporcional directo: 6 × (3/4) = 4,5 h. Error común: dividir 6 entre 4 (1,5 h), confundiendo la fracción como divisor."
   },
   {
     slot_id:"S05", variante:"V3", area:"Matemática", tema:"Regla de tres simple", dificultad:2,
     q:"En una fábrica, 5 máquinas producen 200 piezas en 8 horas. ¿Cuántas piezas producirán 3 máquinas en 6 horas al mismo ritmo?",
     op:["80","90","100","108","120"],
+    r:1,
+    exp:"Ritmo: 200 ÷ (5 × 8) = 5 piezas/máq·h. Para 3 máquinas en 6 h: 5 × 3 × 6 = 90. También: 200 × (3/5) × (6/8) = 90. Error común: usar solo una de las dos proporciones y llegar a 108 o 120."
+  },
+
+  // ══════════════════════════════════════════════════════
+  // S06 — Razonamiento Verbal · Inferencia
+  // ══════════════════════════════════════════════════════
+  {
+    slot_id:"S06", variante:"V1", area:"Razonamiento Verbal", tema:"Inferencia", dificultad:1,
+    q:"Lee el siguiente fragmento:\n\n\'María lleva tres días sin salir de su cuarto. No ha contestado llamadas ni mensajes. Su madre le deja comida en la puerta, pero los platos vuelven casi intactos.\'\n\n¿Qué se puede inferir válidamente?",
+    op:[
+      "María está enferma de un virus estomacal.",
+      "María está pasando por un momento emocionalmente difícil.",
+      "La madre de María no sabe cocinar bien.",
+      "María está preparando una sorpresa para su familia.",
+      "María decidió hacer un ayuno voluntario por razones religiosas."
+    ],
+    r:1,
+    exp:"El conjunto de indicios (aislamiento, incomunicación, pérdida de apetito) apunta a un estado emocional difícil. Las otras opciones introducen causas que el texto no menciona ni sugiere."
+  },
+  {
+    slot_id:"S06", variante:"V2", area:"Razonamiento Verbal", tema:"Inferencia", dificultad:1,
+    q:"Lee el siguiente fragmento:\n\n\'El gerente de la empresa llegó veinte minutos tarde a la reunión. Entró sin saludar, con el cueño de la camisa desabrochado y una carpeta llena de papeles sueltos. Se sentó y dijo: \'Empecemos, no tenemos tiempo que perder.\'\n\n¿Qué se puede inferir válidamente?",
+    op:[
+      "El gerente no respeta a sus empleados.",
+      "El gerente tuvo una mañana agitada o complicada antes de la reunión.",
+      "El gerente llegó tarde porque el tráfico estaba muy malo.",
+      "La reunión había sido reprogramada sin avisarle al gerente.",
+      "El gerente es una persona poco responsable en su trabajo."
+    ],
+    r:1,
+    exp:"Los detalles (retraso, apariencia descuidada, prisa) sugieren una mañana complicada. Las otras opciones juzgan intenciones o agregan causas que el texto no menciona."
+  },
+  {
+    slot_id:"S06", variante:"V3", area:"Razonamiento Verbal", tema:"Inferencia", dificultad:2,
+    q:"Lee el siguiente fragmento:\n\n\'El nuevo restaurante del barrio siempre tiene mesas disponibles, aunque su local es amplio y bien decorado. Los precios son razonables y queda a dos cuadras del mercado central.\'\n\n¿Qué se puede inferir válidamente?",
+    op:[
+      "El restaurante tiene mala atención al cliente.",
+      "El dueño del restaurante no tiene experiencia en el negocio.",
+      "A pesar de sus condiciones favorables, el restaurante no atrae muchos clientes.",
+      "El restaurante cobrará más caro en el futuro al hacerse popular.",
+      "El mercado central perjudica el negocio del restaurante por la competencia."
+    ],
+    r:2,
+    exp:"El texto destaca condiciones positivas (decoración, precio, ubicación) pero indica que siempre hay mesas disponibles, lo que implica poca afluencia. Las otras opciones agregan causas no respaldadas por el texto."
+  },
+
+  // ══════════════════════════════════════════════════════
+  // S07 — Razonamiento Verbal · Conectores lógicos
+  // ══════════════════════════════════════════════════════
+  {
+    slot_id:"S07", variante:"V1", area:"Razonamiento Verbal", tema:"Conectores lógicos", dificultad:1,
+    q:"Elige el conector que completa mejor la oración:\n\n\'Estudió toda la noche; ___, no aprobó el examen.\'  ",
+    op:["por lo tanto","además","sin embargo","ya que","es decir"],
+    r:2,
+    exp:"\'Sin embargo\' introduce una concesión: lo esperado (aprobar) no ocurrió pese al esfuerzo. \'Por lo tanto\' implicaría una consecuencia positiva, lo cual contradice el sentido."
+  },
+  {
+    slot_id:"S07", variante:"V2", area:"Razonamiento Verbal", tema:"Conectores lógicos", dificultad:1,
+    q:"Elige el conector que completa mejor la oración:\n\n\'La empresa redujo sus costos; ___, aumentó sus ganancias.\'  ",
+    op:["no obstante","aunque","por consiguiente","a pesar de","sino"],
+    r:2,
+    exp:"\'Por consiguiente\' expresa consecuencia lógica: reducir costos lleva a mayores ganancias. Los demás conectores introducen contraste o condición, que no corresponde al sentido."
+  },
+  {
+    slot_id:"S07", variante:"V3", area:"Razonamiento Verbal", tema:"Conectores lógicos", dificultad:2,
+    q:"Elige el conector que completa mejor la oración:\n\n\'No se trata de trabajar más horas; ___, de trabajar con mayor enfoque y eficiencia.\'  ",
+    op:["por lo tanto","sin embargo","sino","además","ya que"],
+    r:2,
+    exp:"\'Sino\' introduce la corrección de una idea negativa anterior (\'no se trata de X, sino de Y\'). Los demás conectores no encajan porque la oración establece una sustitución, no una causa ni un contraste."
+  },
+
+  // ══════════════════════════════════════════════════════
+  // S08 — Razonamiento Matemático · Planteo de ecuaciones
+  // ══════════════════════════════════════════════════════
+  {
+    slot_id:"S08", variante:"V1", area:"Razonamiento Matemático", tema:"Planteo de ecuaciones", dificultad:1,
+    q:"La suma de dos números consecutivos es 47. ¿Cuál es el mayor de los dos?",
+    op:["22","23","24","25","26"],
+    r:2,
+    exp:"Sea n el menor; el mayor es n+1. Entonces n + (n+1) = 47 → 2n = 46 → n = 23. El mayor es 24. Error común: dar 23 (el menor) como respuesta sin sumar 1."
+  },
+  {
+    slot_id:"S08", variante:"V2", area:"Razonamiento Matemático", tema:"Planteo de ecuaciones", dificultad:1,
+    q:"Ana tiene el triple de la edad de su hermano. Dentro de 5 años, Ana tendrá el doble de la edad que tendrá su hermano en ese momento. ¿Cuántos años tiene Ana ahora?",
+    op:["10","12","15","18","20"],
+    r:2,
+    exp:"Sea h la edad del hermano. Ana = 3h. Dentro de 5 años: 3h+5 = 2(h+5) → 3h+5 = 2h+10 → h = 5. Ana = 3×5 = 15. Error común: plantear la ecuación sin sumar los 5 años a ambos."
+  },
+  {
+    slot_id:"S08", variante:"V3", area:"Razonamiento Matemático", tema:"Planteo de ecuaciones", dificultad:2,
+    q:"Un almacén vende manzanas a S/ 2 y naranjas a S/ 3. Si se compraron 20 frutas en total y se pagó S/ 46, ¿cuántas manzanas se compraron?",
+    op:["8","10","12","14","16"],
     r:3,
-    exp:"Ritmo por máquina por hora: 200 ÷ (5 × 8) = 5 piezas/máq·h. Para 3 máquinas en 6 h: 5 × 3 × 6 = 90... Recalculando: 200/(5×8)=5 piezas·máq⁻¹·h⁻¹; 5×3×6=90. Revisando con proporción compuesta: 200×(3/5)×(6/8)=200×0.6×0.75=90. Error en opción D: confundir con 108 al multiplicar mal los factores. La respuesta correcta es 90 (B).",
+    exp:"Sea m = manzanas; n = 20 − m. Sistema: 2m + 3(20−m) = 46 → 2m + 60 − 3m = 46 → −m = −14 → m = 14. Error común: plantear solo una ecuación y suponer que son iguales las cantidades."
+  },
+
+  // ══════════════════════════════════════════════════════
+  // S09 — Razonamiento Matemático · Interpretación de tablas
+  // ══════════════════════════════════════════════════════
+  {
+    slot_id:"S09", variante:"V1", area:"Razonamiento Matemático", tema:"Interpretación de tablas", dificultad:1,
+    q:"La siguiente tabla muestra las ventas mensuales de una librería:\n\nEnero: 320 | Febrero: 410 | Marzo: 390 | Abril: 450 | Mayo: 380\n\n¿En qué mes las ventas superaron por primera vez el promedio de los cinco meses?",
+    op:["Enero","Febrero","Marzo","Abril","Mayo"],
+    r:1,
+    exp:"Promedio = (320+410+390+450+380)/5 = 1950/5 = 390. Enero (320) y no supera; Febrero (410) sí supera el promedio por primera vez. Error común: calcular el promedio solo de los primeros meses."
+  },
+  {
+    slot_id:"S09", variante:"V2", area:"Razonamiento Matemático", tema:"Interpretación de tablas", dificultad:1,
+    q:"La siguiente tabla muestra el número de alumnos por salón en una escuela:\n\nSalón A: 32 | Salón B: 28 | Salón C: 35 | Salón D: 29 | Salón E: 36\n\n¿Cuántos alumnos más tiene el salón con mayor matrícula respecto al de menor matrícula?",
+    op:["6","7","8","9","10"],
+    r:2,
+    exp:"Mayor: Salón E (36). Menor: Salón B (28). Diferencia: 36 − 28 = 8. Error común: confundir el salón A (32) con el menor, dando 36 − 32 = 4."
+  },
+  {
+    slot_id:"S09", variante:"V3", area:"Razonamiento Matemático", tema:"Interpretación de tablas", dificultad:2,
+    q:"La siguiente tabla muestra las temperaturas máximas diarias (°C) de una semana:\n\nLunes: 24 | Martes: 27 | Miércoles: 23 | Jueves: 26 | Viernes: 25 | Sábado: 29 | Domingo: 22\n\n¿Cuántos días estuvieron por encima del promedio de la semana?",
+    op:["2","3","4","5","6"],
+    r:1,
+    exp:"Promedio = (24+27+23+26+25+29+22)/7 = 176/7 ≈ 25,1. Días por encima: Martes (27), Jueves (26), Sábado (29) = 3 días. Error común: incluir Viernes (25), que está por debajo de 25,1."
+  },
+
+  // ══════════════════════════════════════════════════════
+  // S10 — Matemática · Fracciones y porcentajes
+  // ══════════════════════════════════════════════════════
+  {
+    slot_id:"S10", variante:"V1", area:"Matemática", tema:"Fracciones y porcentajes", dificultad:1,
+    q:"Un artículo costó S/ 80 y se vendió con un descuento del 15%. ¿Cuánto pagó el comprador?",
+    op:["S/ 60","S/ 64","S/ 68","S/ 70","S/ 72"],
+    r:2,
+    exp:"Descuento: 80 × 0,15 = S/ 12. Precio final: 80 − 12 = S/ 68. Error común: calcular el 15% de forma incorrecta o restar al revés (80 ÷ 0,15)."
+  },
+  {
+    slot_id:"S10", variante:"V2", area:"Matemática", tema:"Fracciones y porcentajes", dificultad:1,
+    q:"En un grupo de 40 estudiantes, 3/8 son mujeres. ¿Cuántos varones hay?",
+    op:["12","15","20","25","28"],
+    r:3,
+    exp:"Mujeres: (3/8) × 40 = 15. Varones: 40 − 15 = 25. Error común: dar 15 (número de mujeres) como respuesta sin restar al total."
+  },
+  {
+    slot_id:"S10", variante:"V3", area:"Matemática", tema:"Fracciones y porcentajes", dificultad:2,
+    q:"Un producto subió de precio un 20% y luego bajó un 20%. ¿Cuál es el precio final respecto al original?",
+    op:["El mismo precio","4% más caro","4% más barato","20% más barato","20% más caro"],
+    r:2,
+    exp:"Si el precio original es P: tras +20% queda 1,2P; tras −20% queda 1,2P × 0,8 = 0,96P. Es decir, 4% más barato que el original. Error clásico: creer que +20% y −20% se cancelan y queda el mismo precio."
   },
 
 ];
-
-// Corregir slot S05-V3: r debe ser 1 (90 es índice 1 en op)
-// op:["80","90","100","108","120"] → 90 está en índice 1
-// Se corrige a continuación:
-BANCO.find(p => p.slot_id === 'S05' && p.variante === 'V3').r = 1;
 
 const PREGUNTAS = elegirVariantes(BANCO);
 initSimulacro(PREGUNTAS);
