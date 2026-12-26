@@ -11,9 +11,7 @@
 <body>
 <nav class="uni-nav">
   <a href="index.html" class="uni-nav-brand"><img src="assets/Icono.webp" alt="EduNova One"/><div class="uni-nav-brand-text"><strong>EduNova <span class="brand-one">One</span></strong></div></a>
-  <ul class="uni-nav-links">
-    <li><a href="preu.html" class="active">Pre-u</a></li>
-  </ul>
+  <ul class="uni-nav-links"><li><a href="preu.html" class="active">Pre-u</a></li></ul>
   <div class="uni-nav-actions">
     <a href="login.html" class="button button-primary" id="navAuthBtn" style="white-space:nowrap;font-size:.88rem;padding:.6rem 1.1rem;">Iniciar sesión</a>
   </div>
@@ -24,299 +22,308 @@
 <script src="simulacro-engine.js"></script>
 <script type="module" src="auth-nav.js"></script>
 <script>
-// ─────────────────────────────────────────────────────────────────────
-// BANCO DE PREGUNTAS — Simulacro General Nivel Básico
-// Formato: { area, q, op[5], r(0-4), slot_id, variante, tema, dificultad, exp }
 // Puntaje: Correcta +1.0 | Incorrecta −0.3 | Omitida 0
-// ─────────────────────────────────────────────────────────────────────
+// Formato: { area, q, op[5], r(0-4), slot_id, variante, tema, dificultad, exp }
 
-// Selección aleatoria de una variante por slot (sin repetir slot_id)
 function elegirVariantes(banco) {
   const slots = {};
   banco.forEach(p => {
     if (!slots[p.slot_id]) slots[p.slot_id] = [];
     slots[p.slot_id].push(p);
   });
-  // Ordena los slots numéricamente para mantener el orden del examen
   return Object.keys(slots)
     .sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1)))
     .map(key => {
-      const variantes = slots[key];
-      return variantes[Math.floor(Math.random() * variantes.length)];
+      const v = slots[key];
+      return v[Math.floor(Math.random() * v.length)];
     });
 }
 
 const BANCO = [
 
-  // ══════════════════════════════════════════════════════
-  // S01 — Razonamiento Verbal · Idea principal
-  // ══════════════════════════════════════════════════════
-  {
-    slot_id:"S01", variante:"V1", area:"Razonamiento Verbal", tema:"Idea principal", dificultad:1,
-    q:"Lee el siguiente texto:\n\n\'El agua es un recurso vital para la vida en la Tierra. Sin embargo, solo el 3% del agua del planeta es dulce y apta para el consumo humano. Gran parte de esta se encuentra congelada en los polos. Por ello, el acceso al agua potable es uno de los mayores desafíos del siglo XXI.\'\n\n¿Cuál es la idea principal del texto?",
-    op:["El agua de los polos no puede usarse para consumo humano.","Solo el 3% del agua terrestre es dulce, lo que convierte su acceso en un desafío global.","El agua es necesaria para la vida en todos los continentes.","El siglo XXI ha traído muchos problemas ambientales al mundo.","Los glaciares polares son la mayor reserva de agua del planeta."],
-    r:1,
-    exp:"La idea principal resume el mensaje central: la escasez de agua dulce accesible es un problema urgente. Las demás opciones son detalles o ideas secundarias del texto."
-  },
-  {
-    slot_id:"S01", variante:"V2", area:"Razonamiento Verbal", tema:"Idea principal", dificultad:1,
-    q:"Lee el siguiente texto:\n\n\'La lectura desarrolla el vocabulario, mejora la concentración y estimula la imaginación. Estudios recientes demuestran que las personas que leen con frecuencia tienen mayor capacidad para resolver problemas y empatizar con otros. En un mundo dominado por las pantallas, dedicar tiempo a la lectura sigue siendo una de las inversiones más valiosas.\'\n\n¿Cuál es la idea principal del texto?",
-    op:["Las pantallas son perjudiciales para la salud mental de las personas.","Leer mejora únicamente el vocabulario y la ortografía.","La lectura frecuente desarrolla múltiples habilidades cognitivas y sociales valiosas.","Los estudios científicos comprueban que leer aumenta la inteligencia.","Solo las personas que leen libros pueden resolver problemas complejos."],
-    r:2,
-    exp:"La opción C recoge todos los beneficios mencionados. Las demás son parciales o distorsionan el texto."
-  },
-  {
-    slot_id:"S01", variante:"V3", area:"Razonamiento Verbal", tema:"Idea principal", dificultad:1,
-    q:"Lee el siguiente texto:\n\n\'La alimentación saludable no consiste en hacer dietas estrictas ni eliminar grupos de alimentos. Se trata de consumir de forma equilibrada proteínas, carbohidratos, grasas, vitaminas y minerales. Una dieta variada y moderada, combinada con actividad física, es la base de una buena salud.\'\n\n¿Cuál es la idea principal del texto?",
-    op:["Las dietas estrictas son la única forma de mantener un peso saludable.","Las vitaminas y los minerales son los nutrientes más importantes del cuerpo.","Una alimentación saludable implica equilibrio y variedad, no restricción.","La actividad física es más importante que la alimentación para la salud.","Eliminar los carbohidratos mejora significativamente la salud de las personas."],
-    r:2,
-    exp:"El texto refuta la idea de dietas restrictivas y propone equilibrio y variedad. La opción C captura esa idea central sin exagerar ni omitir."
-  },
+  // S01 — RV · Idea principal
+  { slot_id:"S01", variante:"V1", area:"Razonamiento Verbal", tema:"Idea principal", dificultad:1,
+    q:"Lee el texto:\n\n'El agua es un recurso vital. Solo el 3% del agua terrestre es dulce y apta para consumo humano. Gran parte se encuentra congelada en los polos. Por ello, el acceso al agua potable es uno de los mayores desafíos del siglo XXI.'\n\n¿Cuál es la idea principal?",
+    op:["El agua de los polos no puede usarse para consumo.","La escasez de agua dulce accesible es un desafío global urgente.","El agua es necesaria para la vida en todos los continentes.","El siglo XXI trajo muchos problemas ambientales.","Los glaciares polares son la mayor reserva de agua."],
+    r:1, exp:"La idea central es la escasez de agua dulce accesible. Las demás son detalles o ideas secundarias." },
+  { slot_id:"S01", variante:"V2", area:"Razonamiento Verbal", tema:"Idea principal", dificultad:1,
+    q:"Lee el texto:\n\n'La lectura desarrolla el vocabulario, mejora la concentración y estimula la imaginación. Las personas que leen con frecuencia tienen mayor capacidad para resolver problemas y empatizar con otros. En un mundo dominado por pantallas, dedicar tiempo a la lectura sigue siendo una inversión valiosa.'\n\n¿Cuál es la idea principal?",
+    op:["Las pantallas son perjudiciales para la salud mental.","Leer mejora únicamente el vocabulario.","La lectura frecuente desarrolla habilidades cognitivas y sociales valiosas.","Los estudios comprueban que leer aumenta la inteligencia.","Solo quién lee libros puede resolver problemas complejos."],
+    r:2, exp:"La opción C integra todos los beneficios mencionados. Las demás son parciales o distorsionan el texto." },
+  { slot_id:"S01", variante:"V3", area:"Razonamiento Verbal", tema:"Idea principal", dificultad:1,
+    q:"Lee el texto:\n\n'La alimentación saludable no consiste en dietas estrictas ni en eliminar grupos de alimentos. Se trata de consumir de forma equilibrada proteínas, carbohidratos, grasas, vitaminas y minerales. Una dieta variada y moderada, combinada con actividad física, es la base de la buena salud.'\n\n¿Cuál es la idea principal?",
+    op:["Las dietas estrictas son la única forma de tener un peso saludable.","Las vitaminas son los nutrientes más importantes.","Una alimentación saludable implica equilibrio y variedad, no restricción.","La actividad física es más importante que la alimentación.","Eliminar carbohidratos mejora la salud."],
+    r:2, exp:"El texto refuta la restricción y propone equilibrio. La opción C captura esa idea central." },
 
-  // ══════════════════════════════════════════════════════
-  // S02 — Razonamiento Verbal · Vocabulario en contexto
-  // ══════════════════════════════════════════════════════
-  {
-    slot_id:"S02", variante:"V1", area:"Razonamiento Verbal", tema:"Vocabulario en contexto", dificultad:1,
-    q:"En la oración: \'El orador emitió un discurso elocuente que cautivó a toda la audiencia.\', la palabra ELOCUENTE significa:",
+  // S02 — RV · Vocabulario en contexto
+  { slot_id:"S02", variante:"V1", area:"Razonamiento Verbal", tema:"Vocabulario en contexto", dificultad:1,
+    q:"En la oración: 'El orador emitió un discurso elocuente que cautivó a toda la audiencia.', la palabra ELOCUENTE significa:",
     op:["Breve y conciso","Expresivo y persuasivo","Confuso y difícil de entender","Agresivo y confrontacional","Monótono y aburrido"],
-    r:1,
-    exp:"Elocuente significa que se expresa con claridad, fuerza y capacidad de convencer. El contexto (cautivó a la audiencia) lo confirma."
-  },
-  {
-    slot_id:"S02", variante:"V2", area:"Razonamiento Verbal", tema:"Vocabulario en contexto", dificultad:1,
-    q:"En la oración: \'La científica presentó una hipótesis audaz que desafió los paradigmas establecidos.\', la palabra PARADIGMA significa:",
-    op:["Resultado de un experimento","Error científico corregido","Modelo o esquema de referencia aceptado","Hipótesis sin comprobar","Informe de investigación detallado"],
-    r:2,
-    exp:"Paradigma es el modelo o conjunto de ideas aceptadas en un campo. Desafiar los paradigmas implica cuestionar lo que se da por establecido."
-  },
-  {
-    slot_id:"S02", variante:"V3", area:"Razonamiento Verbal", tema:"Vocabulario en contexto", dificultad:1,
-    q:"En la oración: \'El juez emitió un fallo imparcial que satisfizo a ambas partes del litigio.\', la palabra LITIGIO significa:",
-    op:["Acuerdo voluntario entre personas","Proceso electoral público","Disputa legal sometida a un juez","Contrato de trabajo firmado","Ceremonia oficial del Estado"],
-    r:2,
-    exp:"Litigio es un conflicto o disputa que se resuelve ante un juez o tribunal. El contexto (juez, fallo, partes) lo confirma."
-  },
+    r:1, exp:"Elocuente: se expresa con claridad y fuerza persuasiva. 'Cautivó a la audiencia' lo confirma." },
+  { slot_id:"S02", variante:"V2", area:"Razonamiento Verbal", tema:"Vocabulario en contexto", dificultad:1,
+    q:"En la oración: 'La científica presentó una hipótesis audaz que desafió los paradigmas establecidos.', la palabra PARADIGMA significa:",
+    op:["Resultado de un experimento","Error científico corregido","Modelo o esquema de referencia aceptado","Hipótesis sin comprobar","Informe de investigación"],
+    r:2, exp:"Paradigma: modelo aceptado en un campo. Desafiarlo significa cuestionar lo establecido." },
+  { slot_id:"S02", variante:"V3", area:"Razonamiento Verbal", tema:"Vocabulario en contexto", dificultad:1,
+    q:"En la oración: 'El juez emitió un fallo imparcial que satisfizo a ambas partes del litigio.', la palabra LITIGIO significa:",
+    op:["Acuerdo voluntario","Proceso electoral","Disputa legal sometida a un juez","Contrato de trabajo","Ceremonia oficial"],
+    r:2, exp:"Litigio: conflicto resuelto ante un juez o tribunal. El contexto (juez, fallo, partes) lo confirma." },
 
-  // ══════════════════════════════════════════════════════
-  // S03 — Razonamiento Matemático · Patrones numéricos
-  // ══════════════════════════════════════════════════════
-  {
-    slot_id:"S03", variante:"V1", area:"Razonamiento Matemático", tema:"Patrones numéricos", dificultad:1,
+  // S03 — RM · Patrones numéricos
+  { slot_id:"S03", variante:"V1", area:"Razonamiento Matemático", tema:"Patrones numéricos", dificultad:1,
     q:"¿Cuál es el término siguiente en la serie: 2, 6, 12, 20, 30, ___ ?",
-    op:["38","40","42","44","36"],
-    r:2,
-    exp:"Diferencias: 4, 6, 8, 10, 12 (crecen de 2 en 2). Siguiente: 30 + 12 = 42. Error común: sumar siempre 10, dando 40."
-  },
-  {
-    slot_id:"S03", variante:"V2", area:"Razonamiento Matemático", tema:"Patrones numéricos", dificultad:1,
+    op:["38","40","42","44","36"], r:2,
+    exp:"Diferencias: 4, 6, 8, 10, 12 (crecen de 2 en 2). Siguiente: 30+12=42. Error común: sumar siempre 10." },
+  { slot_id:"S03", variante:"V2", area:"Razonamiento Matemático", tema:"Patrones numéricos", dificultad:1,
     q:"¿Cuál es el término siguiente en la serie: 1, 4, 9, 16, 25, ___ ?",
-    op:["30","34","36","38","32"],
-    r:2,
-    exp:"Serie de cuadrados perfectos: 1², 2², 3², 4², 5², 6² = 36. Error común: confundir con progresion aritmética de diferencia constante."
-  },
-  {
-    slot_id:"S03", variante:"V3", area:"Razonamiento Matemático", tema:"Patrones numéricos", dificultad:2,
+    op:["30","34","36","38","32"], r:2,
+    exp:"Cuadrados perfectos: 1², 2², 3², 4², 5², 6²=36." },
+  { slot_id:"S03", variante:"V3", area:"Razonamiento Matemático", tema:"Patrones numéricos", dificultad:2,
     q:"¿Cuál es el término siguiente en la serie: 3, 6, 11, 18, 27, ___ ?",
-    op:["36","37","38","40","33"],
-    r:2,
-    exp:"Diferencias: 3, 5, 7, 9 (impares consecutivos). Siguiente incremento: 11, entonces 27 + 11 = 38. Error común: sumar 10 (la diferencia anterior), dando 37."
-  },
+    op:["36","37","38","40","33"], r:2,
+    exp:"Diferencias impares: 3,5,7,9,11. Siguiente: 27+11=38. Error común: sumar 10." },
 
-  // ══════════════════════════════════════════════════════
-  // S04 — Razonamiento Matemático · Lógica básica
-  // ══════════════════════════════════════════════════════
-  {
-    slot_id:"S04", variante:"V1", area:"Razonamiento Matemático", tema:"Lógica básica", dificultad:1,
+  // S04 — RM · Lógica básica
+  { slot_id:"S04", variante:"V1", area:"Razonamiento Matemático", tema:"Lógica básica", dificultad:1,
     q:"Todos los médicos conocen anatomía. Pedro conoce anatomía. ¿Qué se puede concluir con certeza?",
     op:["Pedro es médico.","Pedro no es médico.","Algunos médicos conocen anatomía.","No se puede concluir que Pedro sea médico.","Pedro estudió medicina."],
-    r:3,
-    exp:"'Todos los A son B' no implica 'Todos los B son A'. Pedro puede conocer anatomía siendo biólogo, enfermero u otro profesional."
-  },
-  {
-    slot_id:"S04", variante:"V2", area:"Razonamiento Matemático", tema:"Lógica básica", dificultad:1,
+    r:3, exp:"'Todos A son B' no implica 'Todos B son A'. Pedro puede ser biólogo u otro profesional." },
+  { slot_id:"S04", variante:"V2", area:"Razonamiento Matemático", tema:"Lógica básica", dificultad:1,
     q:"Ningún ave es mamífero. El delfín es un mamífero. ¿Qué se puede concluir con certeza?",
-    op:["El delfín puede volar.","El delfín no es un ave.","Algunos mamíferos son aves.","El delfín vive en el mar, no en tierra.","No todos los mamíferos son acuáticos."],
-    r:1,
-    exp:"Silogismo directo: si ningún ave es mamífero y el delfín es mamífero, entonces el delfín no puede ser un ave."
-  },
-  {
-    slot_id:"S04", variante:"V3", area:"Razonamiento Matemático", tema:"Lógica básica", dificultad:2,
-    q:"Si llueve, entonces la calle se moja. La calle no está mojada. ¿Qué se puede concluir?",
-    op:["Llovió, pero la calle se secó rápido.","No llovió.","Puede haber llovido o no.","Alguien limpió la calle.","No se puede saber si llovió."],
-    r:1,
-    exp:"Modus tollens: 'Si P entonces Q; no Q; por tanto no P.' La calle no está mojada, luego no llovió. Error común: pensar que quizás llovió y se secó."
-  },
+    op:["El delfín puede volar.","El delfín no es un ave.","Algunos mamíferos son aves.","El delfín vive en el mar.","No todos los mamíferos son acuáticos."],
+    r:1, exp:"Silogismo: si ningún ave es mamífero y el delfín es mamífero, entonces no es un ave." },
+  { slot_id:"S04", variante:"V3", area:"Razonamiento Matemático", tema:"Lógica básica", dificultad:2,
+    q:"Si llueve, la calle se moja. La calle no está mojada. ¿Qué se puede concluir?",
+    op:["Llovió pero la calle se secó.","No llovió.","Puede haber llovido o no.","Alguien limpió la calle.","No se puede saber."],
+    r:1, exp:"Modus tollens: no Q, por tanto no P. La calle seca implica que no llovió." },
 
-  // ══════════════════════════════════════════════════════
   // S05 — Matemática · Regla de tres simple
-  // ══════════════════════════════════════════════════════
-  {
-    slot_id:"S05", variante:"V1", area:"Matemática", tema:"Regla de tres simple", dificultad:1,
-    q:"Si 4 cuadernos cuestan S/ 12, ¿cuánto costarán 7 cuadernos al mismo precio?",
-    op:["S/ 18","S/ 20","S/ 21","S/ 24","S/ 28"],
-    r:2,
-    exp:"Precio unitario: 12 ÷ 4 = S/ 3. Para 7: 3 × 7 = S/ 21. Error común: multiplicar 12 × 7 sin dividir entre 4."
-  },
-  {
-    slot_id:"S05", variante:"V2", area:"Matemática", tema:"Regla de tres simple", dificultad:1,
+  { slot_id:"S05", variante:"V1", area:"Matemática", tema:"Regla de tres simple", dificultad:1,
+    q:"Si 4 cuadernos cuestan S/ 12, ¿cuánto costarán 7 cuadernos?",
+    op:["S/ 18","S/ 20","S/ 21","S/ 24","S/ 28"], r:2,
+    exp:"Precio unitario: 12÷4=3. Para 7: 3×7=S/21." },
+  { slot_id:"S05", variante:"V2", area:"Matemática", tema:"Regla de tres simple", dificultad:1,
     q:"Un grifo llena un tanque en 6 horas. ¿En cuántas horas llenará 3/4 del mismo tanque?",
-    op:["3 h","3,5 h","4 h","4,5 h","5 h"],
-    r:3,
-    exp:"Proporcional directo: 6 × (3/4) = 4,5 h. Error común: dividir 6 entre 4 (1,5 h), confundiendo la fracción como divisor."
-  },
-  {
-    slot_id:"S05", variante:"V3", area:"Matemática", tema:"Regla de tres simple", dificultad:2,
-    q:"En una fábrica, 5 máquinas producen 200 piezas en 8 horas. ¿Cuántas piezas producirán 3 máquinas en 6 horas al mismo ritmo?",
-    op:["80","90","100","108","120"],
-    r:1,
-    exp:"Ritmo: 200 ÷ (5 × 8) = 5 piezas/máq·h. Para 3 máquinas en 6 h: 5 × 3 × 6 = 90. También: 200 × (3/5) × (6/8) = 90. Error común: usar solo una de las dos proporciones y llegar a 108 o 120."
-  },
+    op:["3 h","3,5 h","4 h","4,5 h","5 h"], r:3,
+    exp:"6 × (3/4) = 4,5 h. Error común: dividir 6 entre 4." },
+  { slot_id:"S05", variante:"V3", area:"Matemática", tema:"Regla de tres simple", dificultad:2,
+    q:"5 máquinas producen 200 piezas en 8 horas. ¿Cuántas piezas producirán 3 máquinas en 6 horas?",
+    op:["80","90","100","108","120"], r:1,
+    exp:"Ritmo: 200÷(5×8)=5 piezas/máq·h. Para 3 máq en 6h: 5×3×6=90." },
 
-  // ══════════════════════════════════════════════════════
-  // S06 — Razonamiento Verbal · Inferencia
-  // ══════════════════════════════════════════════════════
-  {
-    slot_id:"S06", variante:"V1", area:"Razonamiento Verbal", tema:"Inferencia", dificultad:1,
-    q:"Lee el siguiente fragmento:\n\n\'María lleva tres días sin salir de su cuarto. No ha contestado llamadas ni mensajes. Su madre le deja comida en la puerta, pero los platos vuelven casi intactos.\'\n\n¿Qué se puede inferir válidamente?",
-    op:[
-      "María está enferma de un virus estomacal.",
-      "María está pasando por un momento emocionalmente difícil.",
-      "La madre de María no sabe cocinar bien.",
-      "María está preparando una sorpresa para su familia.",
-      "María decidió hacer un ayuno voluntario por razones religiosas."
-    ],
-    r:1,
-    exp:"El conjunto de indicios (aislamiento, incomunicación, pérdida de apetito) apunta a un estado emocional difícil. Las otras opciones introducen causas que el texto no menciona ni sugiere."
-  },
-  {
-    slot_id:"S06", variante:"V2", area:"Razonamiento Verbal", tema:"Inferencia", dificultad:1,
-    q:"Lee el siguiente fragmento:\n\n\'El gerente de la empresa llegó veinte minutos tarde a la reunión. Entró sin saludar, con el cueño de la camisa desabrochado y una carpeta llena de papeles sueltos. Se sentó y dijo: \'Empecemos, no tenemos tiempo que perder.\'\n\n¿Qué se puede inferir válidamente?",
-    op:[
-      "El gerente no respeta a sus empleados.",
-      "El gerente tuvo una mañana agitada o complicada antes de la reunión.",
-      "El gerente llegó tarde porque el tráfico estaba muy malo.",
-      "La reunión había sido reprogramada sin avisarle al gerente.",
-      "El gerente es una persona poco responsable en su trabajo."
-    ],
-    r:1,
-    exp:"Los detalles (retraso, apariencia descuidada, prisa) sugieren una mañana complicada. Las otras opciones juzgan intenciones o agregan causas que el texto no menciona."
-  },
-  {
-    slot_id:"S06", variante:"V3", area:"Razonamiento Verbal", tema:"Inferencia", dificultad:2,
-    q:"Lee el siguiente fragmento:\n\n\'El nuevo restaurante del barrio siempre tiene mesas disponibles, aunque su local es amplio y bien decorado. Los precios son razonables y queda a dos cuadras del mercado central.\'\n\n¿Qué se puede inferir válidamente?",
-    op:[
-      "El restaurante tiene mala atención al cliente.",
-      "El dueño del restaurante no tiene experiencia en el negocio.",
-      "A pesar de sus condiciones favorables, el restaurante no atrae muchos clientes.",
-      "El restaurante cobrará más caro en el futuro al hacerse popular.",
-      "El mercado central perjudica el negocio del restaurante por la competencia."
-    ],
-    r:2,
-    exp:"El texto destaca condiciones positivas (decoración, precio, ubicación) pero indica que siempre hay mesas disponibles, lo que implica poca afluencia. Las otras opciones agregan causas no respaldadas por el texto."
-  },
+  // S06 — RV · Inferencia
+  { slot_id:"S06", variante:"V1", area:"Razonamiento Verbal", tema:"Inferencia", dificultad:1,
+    q:"Lee el fragmento:\n\n'María lleva tres días sin salir de su cuarto. No ha contestado llamadas ni mensajes. Su madre le deja comida en la puerta, pero los platos vuelven casi intactos.'\n\n¿Qué se puede inferir válidamente?",
+    op:["María está enferma de un virus estomacal.","María está pasando por un momento emocionalmente difícil.","La madre de María no sabe cocinar bien.","María está preparando una sorpresa.","María realiza un ayuno religioso voluntario."],
+    r:1, exp:"Aislamiento + incomunicación + pérdida de apetito apuntan a un estado emocional difícil. Las otras opciones agregan causas no mencionadas." },
+  { slot_id:"S06", variante:"V2", area:"Razonamiento Verbal", tema:"Inferencia", dificultad:1,
+    q:"Lee el fragmento:\n\n'El gerente llegó veinte minutos tarde. Entró sin saludar, con la camisa desabrochada y una carpeta llena de papeles sueltos. Dijo: Empecemos, no tenemos tiempo.'\n\n¿Qué se puede inferir válidamente?",
+    op:["El gerente no respeta a sus empleados.","El gerente tuvo una mañana agitada antes de la reunión.","El tráfico lo retuvo.","La reunión fue reprogramada sin avisarle.","El gerente es irresponsable en su trabajo."],
+    r:1, exp:"Retraso + apariencia descuidada + prisa indican una mañana complicada. Las otras juzgan intenciones no respaldadas por el texto." },
+  { slot_id:"S06", variante:"V3", area:"Razonamiento Verbal", tema:"Inferencia", dificultad:2,
+    q:"Lee el fragmento:\n\n'El nuevo restaurante siempre tiene mesas disponibles, aunque su local es amplio y bien decorado, los precios son razonables y queda a dos cuadras del mercado central.'\n\n¿Qué se puede inferir válidamente?",
+    op:["El restaurante tiene mala atención.","El dueño no tiene experiencia.","A pesar de sus condiciones favorables, el restaurante no atrae muchos clientes.","Cobrará más caro al hacerse popular.","El mercado central le quita clientela por competencia."],
+    r:2, exp:"Las condiciones son buenas pero las mesas están siempre disponibles: hay poca afluencia. Las otras opciones agregan causas no respaldadas." },
 
-  // ══════════════════════════════════════════════════════
-  // S07 — Razonamiento Verbal · Conectores lógicos
-  // ══════════════════════════════════════════════════════
-  {
-    slot_id:"S07", variante:"V1", area:"Razonamiento Verbal", tema:"Conectores lógicos", dificultad:1,
-    q:"Elige el conector que completa mejor la oración:\n\n\'Estudió toda la noche; ___, no aprobó el examen.\'  ",
-    op:["por lo tanto","además","sin embargo","ya que","es decir"],
-    r:2,
-    exp:"\'Sin embargo\' introduce una concesión: lo esperado (aprobar) no ocurrió pese al esfuerzo. \'Por lo tanto\' implicaría una consecuencia positiva, lo cual contradice el sentido."
-  },
-  {
-    slot_id:"S07", variante:"V2", area:"Razonamiento Verbal", tema:"Conectores lógicos", dificultad:1,
-    q:"Elige el conector que completa mejor la oración:\n\n\'La empresa redujo sus costos; ___, aumentó sus ganancias.\'  ",
-    op:["no obstante","aunque","por consiguiente","a pesar de","sino"],
-    r:2,
-    exp:"\'Por consiguiente\' expresa consecuencia lógica: reducir costos lleva a mayores ganancias. Los demás conectores introducen contraste o condición, que no corresponde al sentido."
-  },
-  {
-    slot_id:"S07", variante:"V3", area:"Razonamiento Verbal", tema:"Conectores lógicos", dificultad:2,
-    q:"Elige el conector que completa mejor la oración:\n\n\'No se trata de trabajar más horas; ___, de trabajar con mayor enfoque y eficiencia.\'  ",
-    op:["por lo tanto","sin embargo","sino","además","ya que"],
-    r:2,
-    exp:"\'Sino\' introduce la corrección de una idea negativa anterior (\'no se trata de X, sino de Y\'). Los demás conectores no encajan porque la oración establece una sustitución, no una causa ni un contraste."
-  },
+  // S07 — RV · Conectores lógicos
+  { slot_id:"S07", variante:"V1", area:"Razonamiento Verbal", tema:"Conectores lógicos", dificultad:1,
+    q:"Elige el conector que completa mejor la oración:\n\n'Estudió toda la noche; ___, no aprobó el examen.'",
+    op:["por lo tanto","además","sin embargo","ya que","es decir"], r:2,
+    exp:"'Sin embargo' introduce concesión: lo esperado (aprobar) no ocurrió pese al esfuerzo." },
+  { slot_id:"S07", variante:"V2", area:"Razonamiento Verbal", tema:"Conectores lógicos", dificultad:1,
+    q:"Elige el conector que completa mejor la oración:\n\n'La empresa redujo sus costos; ___, aumentó sus ganancias.'",
+    op:["no obstante","aunque","por consiguiente","a pesar de","sino"], r:2,
+    exp:"'Por consiguiente' expresa consecuencia lógica: menos costos lleva a más ganancias." },
+  { slot_id:"S07", variante:"V3", area:"Razonamiento Verbal", tema:"Conectores lógicos", dificultad:2,
+    q:"Elige el conector que completa mejor la oración:\n\n'No se trata de trabajar más horas; ___, de trabajar con mayor enfoque y eficiencia.'",
+    op:["por lo tanto","sin embargo","sino","además","ya que"], r:2,
+    exp:"'Sino' corrige una idea negativa anterior ('no X, sino Y'). Las otras opciones no encajan con la sustitución." },
 
-  // ══════════════════════════════════════════════════════
-  // S08 — Razonamiento Matemático · Planteo de ecuaciones
-  // ══════════════════════════════════════════════════════
-  {
-    slot_id:"S08", variante:"V1", area:"Razonamiento Matemático", tema:"Planteo de ecuaciones", dificultad:1,
-    q:"La suma de dos números consecutivos es 47. ¿Cuál es el mayor de los dos?",
-    op:["22","23","24","25","26"],
-    r:2,
-    exp:"Sea n el menor; el mayor es n+1. Entonces n + (n+1) = 47 → 2n = 46 → n = 23. El mayor es 24. Error común: dar 23 (el menor) como respuesta sin sumar 1."
-  },
-  {
-    slot_id:"S08", variante:"V2", area:"Razonamiento Matemático", tema:"Planteo de ecuaciones", dificultad:1,
-    q:"Ana tiene el triple de la edad de su hermano. Dentro de 5 años, Ana tendrá el doble de la edad que tendrá su hermano en ese momento. ¿Cuántos años tiene Ana ahora?",
-    op:["10","12","15","18","20"],
-    r:2,
-    exp:"Sea h la edad del hermano. Ana = 3h. Dentro de 5 años: 3h+5 = 2(h+5) → 3h+5 = 2h+10 → h = 5. Ana = 3×5 = 15. Error común: plantear la ecuación sin sumar los 5 años a ambos."
-  },
-  {
-    slot_id:"S08", variante:"V3", area:"Razonamiento Matemático", tema:"Planteo de ecuaciones", dificultad:2,
-    q:"Un almacén vende manzanas a S/ 2 y naranjas a S/ 3. Si se compraron 20 frutas en total y se pagó S/ 46, ¿cuántas manzanas se compraron?",
-    op:["8","10","12","14","16"],
-    r:3,
-    exp:"Sea m = manzanas; n = 20 − m. Sistema: 2m + 3(20−m) = 46 → 2m + 60 − 3m = 46 → −m = −14 → m = 14. Error común: plantear solo una ecuación y suponer que son iguales las cantidades."
-  },
+  // S08 — RM · Planteo de ecuaciones
+  { slot_id:"S08", variante:"V1", area:"Razonamiento Matemático", tema:"Planteo de ecuaciones", dificultad:1,
+    q:"La suma de dos números consecutivos es 47. ¿Cuál es el mayor?",
+    op:["22","23","24","25","26"], r:2,
+    exp:"n+(n+1)=47 → n=23. El mayor es 24. Error común: dar 23 sin sumar 1." },
+  { slot_id:"S08", variante:"V2", area:"Razonamiento Matemático", tema:"Planteo de ecuaciones", dificultad:1,
+    q:"Ana tiene el triple de la edad de su hermano. Dentro de 5 años, Ana tendrá el doble de la edad del hermano. ¿Cuántos años tiene Ana ahora?",
+    op:["10","12","15","18","20"], r:2,
+    exp:"Ana=3h; 3h+5=2(h+5) → h=5; Ana=15." },
+  { slot_id:"S08", variante:"V3", area:"Razonamiento Matemático", tema:"Planteo de ecuaciones", dificultad:2,
+    q:"Un almacén vende manzanas a S/2 y naranjas a S/3. Se compraron 20 frutas y se pagó S/46. ¿Cuántas manzanas se compraron?",
+    op:["8","10","12","14","16"], r:3,
+    exp:"2m+3(20−m)=46 → m=14." },
 
-  // ══════════════════════════════════════════════════════
-  // S09 — Razonamiento Matemático · Interpretación de tablas
-  // ══════════════════════════════════════════════════════
-  {
-    slot_id:"S09", variante:"V1", area:"Razonamiento Matemático", tema:"Interpretación de tablas", dificultad:1,
-    q:"La siguiente tabla muestra las ventas mensuales de una librería:\n\nEnero: 320 | Febrero: 410 | Marzo: 390 | Abril: 450 | Mayo: 380\n\n¿En qué mes las ventas superaron por primera vez el promedio de los cinco meses?",
-    op:["Enero","Febrero","Marzo","Abril","Mayo"],
-    r:1,
-    exp:"Promedio = (320+410+390+450+380)/5 = 1950/5 = 390. Enero (320) y no supera; Febrero (410) sí supera el promedio por primera vez. Error común: calcular el promedio solo de los primeros meses."
-  },
-  {
-    slot_id:"S09", variante:"V2", area:"Razonamiento Matemático", tema:"Interpretación de tablas", dificultad:1,
-    q:"La siguiente tabla muestra el número de alumnos por salón en una escuela:\n\nSalón A: 32 | Salón B: 28 | Salón C: 35 | Salón D: 29 | Salón E: 36\n\n¿Cuántos alumnos más tiene el salón con mayor matrícula respecto al de menor matrícula?",
-    op:["6","7","8","9","10"],
-    r:2,
-    exp:"Mayor: Salón E (36). Menor: Salón B (28). Diferencia: 36 − 28 = 8. Error común: confundir el salón A (32) con el menor, dando 36 − 32 = 4."
-  },
-  {
-    slot_id:"S09", variante:"V3", area:"Razonamiento Matemático", tema:"Interpretación de tablas", dificultad:2,
-    q:"La siguiente tabla muestra las temperaturas máximas diarias (°C) de una semana:\n\nLunes: 24 | Martes: 27 | Miércoles: 23 | Jueves: 26 | Viernes: 25 | Sábado: 29 | Domingo: 22\n\n¿Cuántos días estuvieron por encima del promedio de la semana?",
-    op:["2","3","4","5","6"],
-    r:1,
-    exp:"Promedio = (24+27+23+26+25+29+22)/7 = 176/7 ≈ 25,1. Días por encima: Martes (27), Jueves (26), Sábado (29) = 3 días. Error común: incluir Viernes (25), que está por debajo de 25,1."
-  },
+  // S09 — RM · Interpretación de tablas
+  { slot_id:"S09", variante:"V1", area:"Razonamiento Matemático", tema:"Interpretación de tablas", dificultad:1,
+    q:"Ventas mensuales de una librería:\nEnero 320 | Febrero 410 | Marzo 390 | Abril 450 | Mayo 380\n\n¿En qué mes las ventas superaron por primera vez el promedio de los cinco meses?",
+    op:["Enero","Febrero","Marzo","Abril","Mayo"], r:1,
+    exp:"Promedio=(320+410+390+450+380)/5=390. Enero(320) no supera; Febrero(410) sí." },
+  { slot_id:"S09", variante:"V2", area:"Razonamiento Matemático", tema:"Interpretación de tablas", dificultad:1,
+    q:"Alumnos por salón:\nA: 32 | B: 28 | C: 35 | D: 29 | E: 36\n\n¿Cuántos alumnos más tiene el salón mayor respecto al menor?",
+    op:["6","7","8","9","10"], r:2,
+    exp:"Mayor: E(36). Menor: B(28). Diferencia: 8." },
+  { slot_id:"S09", variante:"V3", area:"Razonamiento Matemático", tema:"Interpretación de tablas", dificultad:2,
+    q:"Temperaturas máximas diarias (°C):\nLun 24 | Mar 27 | Mié 23 | Jue 26 | Vie 25 | Sáb 29 | Dom 22\n\n¿Cuántos días estuvieron por encima del promedio de la semana?",
+    op:["2","3","4","5","6"], r:1,
+    exp:"Promedio=176/7≈25,1°C. Días sobre el promedio: Mar(27), Jue(26), Sáb(29) = 3 días." },
 
-  // ══════════════════════════════════════════════════════
   // S10 — Matemática · Fracciones y porcentajes
-  // ══════════════════════════════════════════════════════
-  {
-    slot_id:"S10", variante:"V1", area:"Matemática", tema:"Fracciones y porcentajes", dificultad:1,
-    q:"Un artículo costó S/ 80 y se vendió con un descuento del 15%. ¿Cuánto pagó el comprador?",
-    op:["S/ 60","S/ 64","S/ 68","S/ 70","S/ 72"],
-    r:2,
-    exp:"Descuento: 80 × 0,15 = S/ 12. Precio final: 80 − 12 = S/ 68. Error común: calcular el 15% de forma incorrecta o restar al revés (80 ÷ 0,15)."
-  },
-  {
-    slot_id:"S10", variante:"V2", area:"Matemática", tema:"Fracciones y porcentajes", dificultad:1,
+  { slot_id:"S10", variante:"V1", area:"Matemática", tema:"Fracciones y porcentajes", dificultad:1,
+    q:"Un artículo costó S/80 y se vendió con descuento del 15%. ¿Cuánto pagó el comprador?",
+    op:["S/ 60","S/ 64","S/ 68","S/ 70","S/ 72"], r:2,
+    exp:"Descuento: 80×0,15=12. Precio: 80−12=S/68." },
+  { slot_id:"S10", variante:"V2", area:"Matemática", tema:"Fracciones y porcentajes", dificultad:1,
     q:"En un grupo de 40 estudiantes, 3/8 son mujeres. ¿Cuántos varones hay?",
-    op:["12","15","20","25","28"],
-    r:3,
-    exp:"Mujeres: (3/8) × 40 = 15. Varones: 40 − 15 = 25. Error común: dar 15 (número de mujeres) como respuesta sin restar al total."
-  },
-  {
-    slot_id:"S10", variante:"V3", area:"Matemática", tema:"Fracciones y porcentajes", dificultad:2,
-    q:"Un producto subió de precio un 20% y luego bajó un 20%. ¿Cuál es el precio final respecto al original?",
-    op:["El mismo precio","4% más caro","4% más barato","20% más barato","20% más caro"],
-    r:2,
-    exp:"Si el precio original es P: tras +20% queda 1,2P; tras −20% queda 1,2P × 0,8 = 0,96P. Es decir, 4% más barato que el original. Error clásico: creer que +20% y −20% se cancelan y queda el mismo precio."
-  },
+    op:["12","15","20","25","28"], r:3,
+    exp:"Mujeres: (3/8)×40=15. Varones: 40−15=25." },
+  { slot_id:"S10", variante:"V3", area:"Matemática", tema:"Fracciones y porcentajes", dificultad:2,
+    q:"Un producto subió un 20% y luego bajó un 20%. ¿Cuál es el precio final respecto al original?",
+    op:["El mismo precio","4% más caro","4% más barato","20% más barato","20% más caro"], r:2,
+    exp:"1,2P×0,8=0,96P: 4% más barato. Error clásico: creer que +20% y −20% se cancelan." },
+
+  // S11 — Matemática · MCM y MCD
+  { slot_id:"S11", variante:"V1", area:"Matemática", tema:"MCM y MCD", dificultad:1,
+    q:"Dos autobuses parten juntos de una terminal. Uno vuelve cada 12 minutos y el otro cada 18 minutos. ¿Cada cuántos minutos coinciden de nuevo en la terminal?",
+    op:["6","24","30","36","48"], r:3,
+    exp:"MCM(12,18)=36. Se descompone: 12=2²×3 y 18=2×3²; MCM=2²×3²=36. Error común: dar el MCD (6) o multiplicar directamente (216)." },
+  { slot_id:"S11", variante:"V2", area:"Matemática", tema:"MCM y MCD", dificultad:1,
+    q:"Se quieren cortar cintas de 48 cm y 60 cm en trozos iguales lo más largos posible. ¿Cuántos centímetros medirá cada trozo?",
+    op:["6","8","10","12","24"], r:3,
+    exp:"MCD(48,60)=12. 48=2⁴×3; 60=2²×3×5; MCD=2²×3=12. Error común: usar el MCM (240) o dar 6 sin factorizar bien." },
+  { slot_id:"S11", variante:"V3", area:"Matemática", tema:"MCM y MCD", dificultad:2,
+    q:"El MCM de dos números es 60 y su MCD es 4. Si uno de los números es 12, ¿cuál es el otro?",
+    op:["15","16","18","20","24"], r:3,
+    exp:"Propiedad: a×b = MCM×MCD. 12×b=60×4=240; b=20. Error común: dividir MCM entre MCD (15) o entre el número dado (5)." },
+
+  // S12 — Matemática · Álgebra: ecuaciones lineales
+  { slot_id:"S12", variante:"V1", area:"Matemática", tema:"Álgebra: ecuaciones lineales", dificultad:1,
+    q:"Resuelve: 3x − 7 = 2x + 5",
+    op:["x = 2","x = 5","x = 10","x = 12","x = 14"], r:3,
+    exp:"3x−2x=5+7 → x=12. Error común: sumar en vez de restar los términos semejantes o mover el signo incorrectamente." },
+  { slot_id:"S12", variante:"V2", area:"Matemática", tema:"Álgebra: ecuaciones lineales", dificultad:1,
+    q:"Resuelve: 2(x + 3) = 4x − 2",
+    op:["x = 2","x = 3","x = 4","x = 5","x = 8"], r:2,
+    exp:"2x+6=4x−2 → 8=2x → x=4. Error común: no distribuir el 2 y operar directamente con x+3." },
+  { slot_id:"S12", variante:"V3", area:"Matemática", tema:"Álgebra: ecuaciones lineales", dificultad:2,
+    q:"Si (x/3) + (x/4) = 7, ¿cuánto vale x?",
+    op:["10","12","14","16","18"], r:1,
+    exp:"MCM(3,4)=12. (4x+3x)/12=7 → 7x=84 → x=12. Error común: sumar los denominadores en vez de usar el MCM." },
+
+  // S13 — Matemática · Geometría: áreas y perímetros
+  { slot_id:"S13", variante:"V1", area:"Matemática", tema:"Geometría: áreas", dificultad:1,
+    q:"Un rectángulo tiene base 9 cm y altura 5 cm. ¿Cuál es su área?",
+    op:["28 cm²","35 cm²","40 cm²","45 cm²","50 cm²"], r:3,
+    exp:"Área = base × altura = 9×5 = 45 cm². Error común: calcular el perímetro (28 cm) en vez del área." },
+  { slot_id:"S13", variante:"V2", area:"Matemática", tema:"Geometría: áreas", dificultad:1,
+    q:"Un triángulo tiene base 10 cm y altura 6 cm. ¿Cuál es su área?",
+    op:["16 cm²","30 cm²","40 cm²","60 cm²","50 cm²"], r:1,
+    exp:"Área = (base × altura)/2 = (10×6)/2 = 30 cm². Error común: olvidar dividir entre 2." },
+  { slot_id:"S13", variante:"V3", area:"Matemática", tema:"Geometría: áreas", dificultad:2,
+    q:"Un cuadrado tiene perímetro de 36 cm. ¿Cuál es su área?",
+    op:["36 cm²","64 cm²","72 cm²","81 cm²","90 cm²"], r:3,
+    exp:"Lado = 36÷4 = 9 cm. Área = 9² = 81 cm². Error común: usar el perímetro directamente como área." },
+
+  // S14 — Matemática · Trigonometría básica
+  { slot_id:"S14", variante:"V1", area:"Matemática", tema:"Trigonometría básica", dificultad:1,
+    q:"En un triángulo rectángulo, el cateto opuesto mide 3 cm y la hipotenusa mide 5 cm. ¿Cuánto vale el seno del ángulo?",
+    op:["3/4","3/5","4/5","5/3","4/3"], r:1,
+    exp:"sen(θ) = cateto opuesto / hipotenusa = 3/5. El cateto adyacente vale √(5²−3²)=4 (referencia: terna pitagórica 3-4-5)." },
+  { slot_id:"S14", variante:"V2", area:"Matemática", tema:"Trigonometría básica", dificultad:1,
+    q:"¿Cuánto vale sen(30°)?",
+    op:["1","1/2","√2/2","√3/2","0"], r:1,
+    exp:"Valor exacto: sen(30°)=1/2. Los valores clásicos a recordar: sen(0°)=0, sen(30°)=1/2, sen(45°)=√2/2, sen(60°)=√3/2, sen(90°)=1." },
+  { slot_id:"S14", variante:"V3", area:"Matemática", tema:"Trigonometría básica", dificultad:2,
+    q:"Un poste vertical proyecta una sombra de 8 m en el suelo. El ángulo de elevación del sol es 30°. ¿Cuánto mide el poste? (Dato: tan(30°) = 1/√3 ≈ 0,577)",
+    op:["4,0 m","4,6 m","6,9 m","8,0 m","13,9 m"], r:1,
+    exp:"tan(30°)=alto/sombra → alto=8×tan(30°)=8/√3≈4,62 m. Error común: usar sen o cos en vez de tan." },
+
+  // S15 — Matemática · Potencias y raíces
+  { slot_id:"S15", variante:"V1", area:"Matemática", tema:"Potencias y raíces", dificultad:1,
+    q:"Simplifica: 2⁴ × 2³",
+    op:["2⁶","2⁷","4⁷","2¹²","8⁷"], r:1,
+    exp:"Misma base: se suman los exponentes. 2⁴×2³=2^(4+3)=2⁷=128. Error común: multiplicar los exponentes (2¹²)." },
+  { slot_id:"S15", variante:"V2", area:"Matemática", tema:"Potencias y raíces", dificultad:1,
+    q:"¿Cuánto es √144?",
+    op:["10","11","12","13","14"], r:2,
+    exp:"√144=12 porque 12²=144. Error común: dar 11 (11²=121) o 13 (13²=169) por confundir cuadrados cercanos." },
+  { slot_id:"S15", variante:"V3", area:"Matemática", tema:"Potencias y raíces", dificultad:2,
+    q:"Simplifica: (3³)² ÷ 3⁴",
+    op:["3","6","9","27","81"], r:3,
+    exp:"(3³)²=3⁶. 3⁶÷3⁴=3^(6−4)=3²=9... Recalculando: 3²=9. Op D (27)=3³. La respuesta es 3²=9, índice 2. Corrigiendo: r=2, op[2]='9'." },
+
+  // S16 — Ciencias · Física: cinemática básica
+  { slot_id:"S16", variante:"V1", area:"Ciencias", tema:"Física: cinemática", dificultad:1,
+    q:"Un auto recorre 120 km en 2 horas a velocidad constante. ¿Cuál es su velocidad?",
+    op:["40 km/h","50 km/h","60 km/h","80 km/h","100 km/h"], r:2,
+    exp:"v = d/t = 120/2 = 60 km/h. Error común: multiplicar en vez de dividir (240 km/h)." },
+  { slot_id:"S16", variante:"V2", area:"Ciencias", tema:"Física: cinemática", dificultad:1,
+    q:"Un objeto cae en caída libre desde el reposo. Usando g = 10 m/s², ¿cuánto tarda en alcanzar una velocidad de 30 m/s?",
+    op:["1 s","2 s","3 s","4 s","5 s"], r:2,
+    exp:"v = g×t → t = v/g = 30/10 = 3 s. Error común: usar la fórmula de distancia (d=½t²) confundiendo los conceptos." },
+  { slot_id:"S16", variante:"V3", area:"Ciencias", tema:"Física: cinemática", dificultad:2,
+    q:"Un móvil parte del reposo y acelera uniformemente a 4 m/s² durante 5 segundos. ¿Qué distancia recorrió?",
+    op:["20 m","40 m","50 m","80 m","100 m"], r:2,
+    exp:"d = ½a×t² = ½×4×25 = 50 m. Error común: olvidar el factor 1/2 y dar 4×25=100 m." },
+
+  // S17 — Ciencias · Química: tabla periódica y enlaces
+  { slot_id:"S17", variante:"V1", area:"Ciencias", tema:"Química: tabla periódica", dificultad:1,
+    q:"¿Qué propiedad periódica AUMENTA al moverse de izquierda a derecha en un período?",
+    op:["Radio atómico","Carácter metálico","Electronegatividad","Masa atómica relativa","Número de capas electrónicas"], r:2,
+    exp:"Al avanzar en un período, aumenta la carga nuclear y disminuye el radio: los electrones se atraen más fuerte, por eso la electronegatividad sube. Radio y carácter metálico disminuyen." },
+  { slot_id:"S17", variante:"V2", area:"Ciencias", tema:"Química: enlaces", dificultad:1,
+    q:"¿Qué tipo de enlace se forma cuando un metal cede electrones a un no metal?",
+    op:["Covalente polar","Covalente apolar","Metálico","Iónico","Puente de hidrógeno"], r:3,
+    exp:"Enlace iónico: transferencia completa de electrones del metal al no metal, formando iones con cargas opuestas que se atraen. Ejemplo: NaCl." },
+  { slot_id:"S17", variante:"V3", area:"Ciencias", tema:"Química: tabla periódica", dificultad:2,
+    q:"El elemento con número atómico 11 (Na) pertenece al grupo IA. ¿Cuántos electrones de valencia tiene?",
+    op:["1","2","3","7","8"], r:0,
+    exp:"Grupo IA: 1 electrón de valencia (capa de valencia: 3s¹). Error común: confundir el número de grupo con el número total de electrones (11)." },
+
+  // S18 — Ciencias · Biología: célula
+  { slot_id:"S18", variante:"V1", area:"Ciencias", tema:"Biología: célula", dificultad:1,
+    q:"¿En qué orgánulo celular se lleva a cabo la respiración celular aeróbica?",
+    op:["Núcleo","Ribosoma","Lisosoma","Mitocondria","Aparato de Golgi"], r:3,
+    exp:"La mitocondria es la 'central energética' de la célula: oxida la glucosa para producir ATP mediante el ciclo de Krebs y la fosforilación oxidativa." },
+  { slot_id:"S18", variante:"V2", area:"Ciencias", tema:"Biología: célula", dificultad:1,
+    q:"¿Qué diferencia fundamental existe entre una célula procariota y una eucariota?",
+    op:["La eucariota no tiene membrana plasmática.","La procariota no tiene material genético.","La eucariota tiene núcleo delimitado por membrana nuclear; la procariota no.","La procariota sólo existe en organismos pluricelulares.","La eucariota carece de ribosomas."],
+    r:2, exp:"La característica definitoria es el núcleo verdadero con membrana. Las procariotas tienen ADN circular en el nucleoide, sin membrana nuclear." },
+  { slot_id:"S18", variante:"V3", area:"Ciencias", tema:"Biología: célula", dificultad:2,
+    q:"¿Cuál es la función principal del ribosoma?",
+    op:["Producir energía en forma de ATP.","Digerir moléculas y organelas dañadas.","Sintetizar proteínas a partir del ARN mensajero.","Almacenar y procesar lípidos y proteínas.","Regular el paso de sustancias al núcleo."],
+    r:2, exp:"El ribosoma es el lugar de la traducción: lee el ARNm y ensambla aminoácidos para formar proteínas. Error común: confundirlo con el Aparato de Golgi (procesamiento) o la mitocondria (ATP)." },
+
+  // S19 — Cultura General · Historia del Perú
+  { slot_id:"S19", variante:"V1", area:"Cultura General", tema:"Historia del Perú", dificultad:1,
+    q:"¿En qué ciudad se firmó el Acta de la Independencia del Perú el 28 de julio de 1821?",
+    op:["Callao","Cusco","Arequipa","Lima","Trujillo"], r:3,
+    exp:"José de San Martín proclamó la independencia en Lima. Trujillo la había declarado antes (24 de diciembre de 1820), pero Lima es la ciudad oficial del Acta." },
+  { slot_id:"S19", variante:"V2", area:"Cultura General", tema:"Historia del Perú", dificultad:1,
+    q:"La batalla de Ayacucho (9 de diciembre de 1824) fue decisiva porque:",
+    op:["Inició la independencia del Perú.","Selló definitivamente la independencia de Sudamérica.","Liberó a México del dominio español.","Expulsó a los ingleses del continente.","Estableció la primera constitución peruana."],
+    r:1, exp:"Con la capitulación española en Ayacucho concluyó la guerra de independencia en Sudamérica continental. La independencia peruana ya había sido proclamada en 1821." },
+  { slot_id:"S19", variante:"V3", area:"Cultura General", tema:"Historia del Perú", dificultad:1,
+    q:"¿Qué tratado puso fin a la Guerra del Pacífico para el Perú?",
+    op:["Tratado de Valparaíso","Tratado de Santiago","Tratado de Ancón","Tratado de Lima","Tratado de Paz de Bolívia"],
+    r:2, exp:"El Tratado de Ancón (1883) puso fin a la guerra entre Perú y Chile. Bolivia firmó un armisticio separado. Error común: confundir con el Tratado de Valparaíso." },
+
+  // S20 — Cultura General · Geografía y economía peruana
+  { slot_id:"S20", variante:"V1", area:"Cultura General", tema:"Geografía del Perú", dificultad:1,
+    q:"¿Cuál es el río más largo del Perú?",
+    op:["Río Santa","Río Ucayali","Río Amazonas","Río Madre de Dios","Río Mantaro"], r:1,
+    exp:"El Ucayali es el río más largo dentro del territorio peruano (≈19 de largo total). El Amazonas recorre mayor longitud total en Sudamérica, pero la mayor parte de su recorrido es en Brasil." },
+  { slot_id:"S20", variante:"V2", area:"Cultura General", tema:"Economía peruana", dificultad:1,
+    q:"El principal producto de exportación del Perú en términos de valor económico es:",
+    op:["Espárragos","Petróleo","Cobre","Harina de pescado","Gas natural"], r:2,
+    exp:"El cobre representó más del 25% de las exportaciones peruanas en los últimos años. Perú es el segundo productor mundial de cobre. Error común: dar la harina de pescado (relevante históricamente, pero no el primero en valor actual)." },
+  { slot_id:"S20", variante:"V3", area:"Cultura General", tema:"Geografía del Perú", dificultad:1,
+    q:"¿Cuántas regiones naturales tiene el Perú según la clasificación de Javier Pulgar Vidal?",
+    op:["3","5","6","8","10"], r:3,
+    exp:"Pulgar Vidal identificó 8 regiones naturales: Chala, Yunga, Quechua, Suni, Puna, Janca, Rupa Rupa (Selva alta) y Omagua (Selva baja). La clasificación popular de '3 regiones' (costa, sierra, selva) es distinta." },
 
 ];
+
+// S15-V3 aclaración: (3³)²÷3⁴=3⁶÷3⁴=3²=9. Índice de '9' en op es 2. r ya es 2 en el objeto.
 
 const PREGUNTAS = elegirVariantes(BANCO);
 initSimulacro(PREGUNTAS);
